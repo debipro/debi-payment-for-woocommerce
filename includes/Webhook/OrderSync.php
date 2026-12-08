@@ -26,13 +26,32 @@ final class OrderSync {
 	/** Cap the per-order processed-event log so meta cannot grow unbounded. */
 	private const MAX_PROCESSED_EVENTS = 50;
 
-	/** Payment event types that trigger a projection refresh. */
+	/**
+	 * Event types that trigger a projection refresh. Refund events carry the refunded
+	 * payment's id ({@see WebhookController::ids_from()}) and refresh that payment.
+	 */
 	public const PAYMENT_EVENTS = array(
 		'payment.created',
 		'payment.updated',
 		'payment.retrying',
 		'payment.cancelled',
 		'payment.approved', // present on some Debi API catalogues
+		'refund.created',
+		'refund.approved',
+		'refund.failed',
+	);
+
+	/**
+	 * Result codes for a delivery that could not be applied for a reason that may clear
+	 * on its own (Debi unreachable, lock held, order not created). The endpoint answers
+	 * 503 for these so Debi redelivers the event instead of it being lost until a reconcile.
+	 */
+	public const RETRYABLE_RESULTS = array(
+		'busy',
+		'client_error',
+		'fetch_failed',
+		'inbound_create_failed',
+		'mandate_order_failed',
 	);
 
 	/** @var callable():DebiClient|null */

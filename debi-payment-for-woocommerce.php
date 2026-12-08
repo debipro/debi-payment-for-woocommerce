@@ -141,6 +141,8 @@ function debipro_add_payment_gateway($gateways) {
 	return $gateways;
 }
 
+register_deactivation_hook(__FILE__, array('DebiPro\\Webhook\\ReconcileScheduler', 'unschedule'));
+
 add_action('plugins_loaded', 'debipro_init_payment_gateway', 11);
 function debipro_init_payment_gateway() {
 	if (!class_exists('WC_Payment_Gateway')) {
@@ -170,6 +172,7 @@ function debipro_init_payment_gateway() {
 
 	\DebiPro\Admin\OrderActions::init();
 	\DebiPro\Admin\SubscriptionsPage::init();
+	\DebiPro\Webhook\ReconcileScheduler::init();
 	\DebiPro\Cli\ReconcileOrdersCommand::register();
 	\DebiPro\Cli\ReconcileSubscriptionsCommand::register();
 	\DebiPro\Cli\MigrateSessionTypesCommand::register();

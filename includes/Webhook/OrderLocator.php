@@ -110,14 +110,7 @@ final class OrderLocator {
 			return array();
 		}
 
-		$orders = wc_get_orders(
-			array(
-				'limit'    => $limit,
-				'status'   => array( 'pending', 'on-hold', 'processing', 'cancelled' ),
-				'meta_key' => OrderMeta::SUBSCRIPTION_ID, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'return'   => 'objects',
-			)
-		);
+		$orders = wc_get_orders( self::open_orders_query( $limit, 'objects' ) );
 
 		if ( ! is_array( $orders ) ) {
 			return array();
@@ -130,6 +123,33 @@ final class OrderLocator {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Ids of every open order {@see find_open_debipro_orders()} would return, unlimited
+	 * (for the scheduled reconcile, which queues one action per order).
+	 *
+	 * @return list<int>
+	 */
+	public static function find_open_debipro_order_ids(): array {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return array();
+		}
+
+		$ids = wc_get_orders( self::open_orders_query( -1, 'ids' ) );
+		return is_array( $ids ) ? array_values( array_map( 'intval', $ids ) ) : array();
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private static function open_orders_query( int $limit, string $shape ): array {
+		return array(
+			'limit'    => $limit,
+			'status'   => array( 'pending', 'on-hold', 'processing', 'cancelled' ),
+			'meta_key' => OrderMeta::SUBSCRIPTION_ID, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'return'   => $shape,
+		);
 	}
 
 	/**

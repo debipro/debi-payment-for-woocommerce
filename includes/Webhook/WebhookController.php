@@ -74,10 +74,11 @@ final class WebhookController {
 			$ids['mandate_id']
 		);
 
-		// Another delivery held the routing lock past its timeout: ask Debi to retry
-		// later instead of acknowledging an event that was never applied.
-		if ( 'busy' === $result ) {
-			return new \WP_REST_Response( array( 'error' => 'busy' ), 503 );
+		// Not applied for a transient reason (lock held past its timeout, Debi unreachable,
+		// order not created): ask Debi to retry later instead of acknowledging an event that
+		// was never applied. Not forwarded either; the redelivery will be.
+		if ( in_array( $result, OrderSync::RETRYABLE_RESULTS, true ) ) {
+			return new \WP_REST_Response( array( 'error' => $result ), 503 );
 		}
 
 		/**
@@ -180,6 +181,10 @@ final class WebhookController {
 				}
 				if ( 'mandate' === $object_name && '' !== $id ) {
 					$mandate_id = $id;
+				}
+				// A refund's own id is not a payment id; route it to the refunded payment.
+				if ( 'refund' === $object_name && is_string( $object->payment_id ?? null ) && '' !== $object->payment_id ) {
+					$payment_id = $object->payment_id;
 				}
 			}
 		}

@@ -29,6 +29,9 @@ final class WebhookInstallerEventsTest extends TestCase {
 				'payment.retrying',
 				'payment.cancelled',
 				'payment.approved',
+				'refund.created',
+				'refund.approved',
+				'refund.failed',
 				'subscription.created',
 				'subscription.updated',
 				'subscription.paused',
@@ -50,7 +53,7 @@ final class WebhookInstallerEventsTest extends TestCase {
 
 		$this->assertSame( array_values( array_unique( $events ) ), $events, 'Event list must not contain duplicates.' );
 		foreach ( $events as $event ) {
-			$this->assertMatchesRegularExpression( '/^(payment|subscription|mandate)\.[a-z_]+$/', $event );
+			$this->assertMatchesRegularExpression( '/^(payment|refund|subscription|mandate)\.[a-z_]+$/', $event );
 		}
 	}
 }
