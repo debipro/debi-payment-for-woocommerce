@@ -1,0 +1,270 @@
+<?php
+/**
+ * @package Debi_Payment_For_WooCommerce
+ * @license GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace DebiPro\Payment;
+
+use Debi\Resource\Payment;
+
+/**
+ * Local mirror of the Debi payments (charges) behind this site's orders, one row
+ * per payment, so questions like "which installments are overdue and since when"
+ * are a SQL query instead of a Debi API round-trip per order.
+ *
+ * A per-site table (on `$wpdb->prefix`), like the subscriptions mirror: a payment
+ * belongs to the store (blog) whose order it settles. Written only where the
+ * plugin already holds the live Debi payments for an order — the webhook
+ * projection, the reconcile, and `wp debipro sync-payments` — so every row is
+ * linked to the order it was projected onto (`order_id`).
+ *
+ * The order's projection meta (`_debipro_amount_paid`, …) stays the summary that
+ * list screens read; this table is the per-payment detail behind it. Debi remains
+ * the source of truth: rows are overwritten from Debi on every sync.
+ *
+ * `created_at` / `updated_at` are this mirror's own row timestamps (last local
+ * sync); Debi's are kept separately as `debi_created_at` / `debi_updated_at`.
+ */
+final class PaymentsTable {
+
+	/** Bump when the schema changes so {@see maybe_install()} re-runs dbDelta. */
+	public const DB_VERSION = '1';
+
+	private const VERSION_OPTION = 'debipro_payments_db_version';
+	private const TABLE          = 'debipro_payments';
+
+	/** Columns refreshed from Debi on every sync (everything but the key and row timestamps). */
+	private const SYNCED_COLUMNS = array(
+		'order_id',
+		'subscription_id',
+		'subscription_payment_number',
+		'amount',
+		'amount_refunded',
+		'currency',
+		'status',
+		'description',
+		'charge_date',
+		'effective_charged_date',
+		'estimated_accreditation_date',
+		'livemode',
+		'debi_created_at',
+		'debi_updated_at',
+	);
+
+	/**
+	 * Fully-qualified table name on the current site's prefix.
+	 */
+	public static function table_name(): string {
+		global $wpdb;
+		return $wpdb->prefix . self::TABLE;
+	}
+
+	/**
+	 * Create/upgrade the table when the stored schema version is behind. Cheap to
+	 * call on every load (one option read); only runs dbDelta on a version bump.
+	 */
+	public static function maybe_install(): void {
+		if ( get_option( self::VERSION_OPTION ) === self::DB_VERSION ) {
+			return;
+		}
+		self::install();
+		update_option( self::VERSION_OPTION, self::DB_VERSION, false );
+	}
+
+	public static function install(): void {
+		global $wpdb;
+
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
+
+		$table   = self::table_name();
+		$charset = $wpdb->get_charset_collate();
+
+		// dbDelta is whitespace-sensitive: two spaces after PRIMARY KEY, KEY defs
+		// on their own lines. $table / $charset are server-controlled, not input.
+		$sql = "CREATE TABLE {$table} (
+  payment_id varchar(64) NOT NULL,
+  order_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  subscription_id varchar(64) NOT NULL DEFAULT '',
+  subscription_payment_number int DEFAULT NULL,
+  amount decimal(12,2) NOT NULL DEFAULT 0,
+  amount_refunded decimal(12,2) NOT NULL DEFAULT 0,
+  currency varchar(8) NOT NULL DEFAULT '',
+  status varchar(32) NOT NULL DEFAULT '',
+  description varchar(255) NOT NULL DEFAULT '',
+  charge_date date DEFAULT NULL,
+  effective_charged_date date DEFAULT NULL,
+  estimated_accreditation_date date DEFAULT NULL,
+  livemode tinyint(1) NOT NULL DEFAULT 0,
+  debi_created_at datetime DEFAULT NULL,
+  debi_updated_at datetime DEFAULT NULL,
+  created_at datetime NULL DEFAULT NULL,
+  updated_at datetime NULL DEFAULT NULL,
+  PRIMARY KEY  (payment_id),
+  KEY order_id (order_id),
+  KEY subscription_id (subscription_id),
+  KEY status_charge_date (status,charge_date)
+) {$charset};";
+
+		dbDelta( $sql );
+	}
+
+	/**
+	 * Insert or refresh one payment row, linked to the order it settles.
+	 *
+	 * A single `INSERT … ON DUPLICATE KEY UPDATE`, so two concurrent webhook
+	 * deliveries for the same payment cannot race into a duplicate-key failure.
+	 * `created_at` is only set on insert.
+	 *
+	 * @param array<string, mixed> $row      Typically {@see row_from_resource()} output.
+	 * @param int                  $order_id WooCommerce order the payment was projected onto.
+	 */
+	public static function upsert( array $row, int $order_id ): void {
+		global $wpdb;
+
+		$id = (string) ( $row['payment_id'] ?? '' );
+		if ( '' === $id || $order_id <= 0 ) {
+			return;
+		}
+
+		$row['order_id'] = $order_id;
+		$now             = gmdate( 'Y-m-d H:i:s' );
+
+		$columns      = array( 'payment_id' );
+		$placeholders = array( '%s' );
+		$values       = array( $id );
+		foreach ( self::SYNCED_COLUMNS as $col ) {
+			$value = self::normalize_column( $col, $row[ $col ] ?? null );
+			if ( null === $value ) {
+				$columns[]      = $col;
+				$placeholders[] = 'NULL';
+				continue;
+			}
+			$columns[]      = $col;
+			$placeholders[] = self::placeholder( $col );
+			$values[]       = $value;
+		}
+		$columns[]      = 'created_at';
+		$placeholders[] = '%s';
+		$values[]       = $now;
+		$columns[]      = 'updated_at';
+		$placeholders[] = '%s';
+		$values[]       = $now;
+
+		$updates = array();
+		foreach ( array_merge( self::SYNCED_COLUMNS, array( 'updated_at' ) ) as $col ) {
+			$updates[] = "{$col} = VALUES({$col})";
+		}
+
+		$table = self::table_name();
+		$sql   = sprintf(
+			'INSERT INTO %s (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
+			$table,
+			implode( ', ', $columns ),
+			implode( ', ', $placeholders ),
+			implode( ', ', $updates )
+		);
+
+		$wpdb->query( $wpdb->prepare( $sql, $values ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed identifiers with %s/%d/%f placeholders.
+	}
+
+	/**
+	 * Build a row from a Debi payment resource.
+	 *
+	 * Dates Debi sends as calendar days (`charge_date`, …) are stored as-is: they are
+	 * already the merchant's local day, and converting them to UTC would shift them.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function row_from_resource( Payment $payment ): array {
+		$number = $payment->subscription_payment_number ?? null;
+
+		return array(
+			'payment_id'                   => isset( $payment->id ) ? (string) $payment->id : '',
+			'subscription_id'              => isset( $payment->subscription ) && is_string( $payment->subscription ) ? $payment->subscription : '',
+			'subscription_payment_number'  => is_numeric( $number ) ? (int) $number : null,
+			'amount'                       => isset( $payment->amount ) ? (float) $payment->amount : 0.0,
+			'amount_refunded'              => isset( $payment->amount_refunded ) ? (float) $payment->amount_refunded : 0.0,
+			'currency'                     => isset( $payment->currency ) ? (string) $payment->currency : '',
+			'status'                       => isset( $payment->status ) ? (string) $payment->status : '',
+			'description'                  => isset( $payment->description ) ? (string) $payment->description : '',
+			'charge_date'                  => self::to_date( $payment->charge_date ?? null ),
+			'effective_charged_date'       => self::to_date( $payment->effective_charged_date ?? null ),
+			'estimated_accreditation_date' => self::to_date( $payment->estimated_accreditation_date ?? null ),
+			'livemode'                     => ! empty( $payment->livemode ) ? 1 : 0,
+			'debi_created_at'              => self::to_mysql_dt( $payment->created_at ?? null ),
+			'debi_updated_at'              => self::to_mysql_dt( $payment->updated_at ?? null ),
+		);
+	}
+
+	/**
+	 * Coerce a value to the shape its column expects; NULL for an absent nullable column.
+	 *
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	private static function normalize_column( string $col, $value ) {
+		switch ( $col ) {
+			case 'subscription_payment_number':
+				return is_numeric( $value ) ? (int) $value : null;
+			case 'charge_date':
+			case 'effective_charged_date':
+			case 'estimated_accreditation_date':
+			case 'debi_created_at':
+			case 'debi_updated_at':
+				return ( null === $value || '' === $value ) ? null : (string) $value;
+			case 'amount':
+			case 'amount_refunded':
+				return round( (float) $value, 2 );
+			case 'order_id':
+			case 'livemode':
+				return (int) $value;
+			default:
+				return (string) $value;
+		}
+	}
+
+	private static function placeholder( string $col ): string {
+		switch ( $col ) {
+			case 'amount':
+			case 'amount_refunded':
+				return '%f';
+			case 'order_id':
+			case 'livemode':
+			case 'subscription_payment_number':
+				return '%d';
+			default:
+				return '%s';
+		}
+	}
+
+	/**
+	 * The calendar day (`Y-m-d`) at the start of a Debi date or datetime string.
+	 *
+	 * @param mixed $value
+	 */
+	private static function to_date( $value ): ?string {
+		if ( ! is_string( $value ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}/', $value ) ) {
+			return null;
+		}
+		return substr( $value, 0, 10 );
+	}
+
+	/**
+	 * Normalize a Debi datetime string (ISO 8601) to MySQL `Y-m-d H:i:s` in UTC,
+	 * or null when absent/unparseable.
+	 *
+	 * @param mixed $value
+	 */
+	private static function to_mysql_dt( $value ): ?string {
+		if ( ! is_string( $value ) || '' === $value ) {
+			return null;
+		}
+		$ts = strtotime( $value );
+		return false === $ts ? null : gmdate( 'Y-m-d H:i:s', $ts );
+	}
+}

@@ -28,7 +28,7 @@
     </rule>
 
     <!-- The PSR-4 domain layer (includes/Checkout, /Infrastructure, /Webhook, -->
-    <!-- /Projection, /Admin, /Cli) and tests use PascalCase filenames; the WP -->
+    <!-- /Projection, /Subscription, /Payment, /Admin, /Cli) and tests use PascalCase filenames; the WP -->
     <!-- file-naming sniff does not apply. -->
     <!-- (includes/class-debipro-keys.php keeps the WP convention and is still checked.) -->
     <rule ref="WordPress.Files.FileName">
@@ -38,6 +38,7 @@
         <exclude-pattern>includes/Webhook/*</exclude-pattern>
         <exclude-pattern>includes/Projection/*</exclude-pattern>
         <exclude-pattern>includes/Subscription/*</exclude-pattern>
+        <exclude-pattern>includes/Payment/*</exclude-pattern>
         <exclude-pattern>includes/Admin/*</exclude-pattern>
         <exclude-pattern>includes/Cli/*</exclude-pattern>
     </rule>

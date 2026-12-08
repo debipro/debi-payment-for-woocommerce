@@ -11,6 +11,7 @@ namespace DebiPro\Webhook;
 use Debi\DebiClient;
 use Debi\Resource\Payment;
 use Debi\Resource\Subscription;
+use DebiPro\Payment\PaymentsTable;
 
 /**
  * Fetches subscription + payment snapshots from Debi for projection.
@@ -77,13 +78,13 @@ final class DebiSnapshotFetcher {
 	}
 
 	/**
-	 * @return array{id: string, amount: float, status: string}
+	 * The projection reads `id` / `amount` / `status`; the remaining keys are the
+	 * {@see PaymentsTable} columns, so the same row feeds the payments mirror.
+	 *
+	 * @return array{id: string, amount: float, status: string}&array<string, mixed>
 	 */
 	public static function payment_row( Payment $payment ): array {
-		return array(
-			'id'     => isset( $payment->id ) ? (string) $payment->id : '',
-			'amount' => isset( $payment->amount ) ? (float) $payment->amount : 0.0,
-			'status' => isset( $payment->status ) ? (string) $payment->status : '',
-		);
+		return array( 'id' => isset( $payment->id ) ? (string) $payment->id : '' )
+			+ PaymentsTable::row_from_resource( $payment );
 	}
 }

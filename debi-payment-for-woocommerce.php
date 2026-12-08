@@ -174,10 +174,12 @@ function debipro_init_payment_gateway() {
 	\DebiPro\Cli\ReconcileSubscriptionsCommand::register();
 	\DebiPro\Cli\MigrateSessionTypesCommand::register();
 	\DebiPro\Cli\SetupWebhooksCommand::register();
+	\DebiPro\Cli\SyncPaymentsCommand::register();
 
-	// Ensure the local subscriptions mirror table exists / is up to date. Cheap
-	// (one option read) unless the schema version changed.
+	// Ensure the local subscriptions / payments mirror tables exist and are up to
+	// date. Cheap (one option read each) unless a schema version changed.
 	\DebiPro\Subscription\SubscriptionsTable::maybe_install();
+	\DebiPro\Payment\PaymentsTable::maybe_install();
 }
 
 /**

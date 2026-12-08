@@ -16,6 +16,10 @@ _Avoid_: orphan order, ghost order
 Summarized money fields stored on a WooCommerce order (`amount_paid`, `amount_overdue`, `amount_remaining`, `payment_status`) recomputed from Debi’s current payment list. Debi remains the ledger.
 _Avoid_: ledger, balance, running total
 
+**Payments mirror** (`{prefix}debipro_payments`):
+Per-site table with one row per Debi payment, linked to the order it was projected onto (`order_id`): installment number, amounts, status and the charge / effective-charge / estimated-accreditation days. Written wherever the projection is (webhook, reconcile) and by `wp debipro sync-payments`; the payment projection is the per-order summary of these rows.
+_Avoid_: ledger, transactions table
+
 **Payment status** (order meta `_debipro_payment_status`):
 Merchant-facing health of the plan or charge: `current`, `past_due`, `paid`, or `cancelled`. Distinct from WooCommerce order status.
 _Avoid_: Debi payment status, rejected (as an order-level label)

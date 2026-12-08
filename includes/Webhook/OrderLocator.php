@@ -133,6 +133,41 @@ final class OrderLocator {
 	}
 
 	/**
+	 * Ids of every order linked to a Debi subscription or payment, in any status, oldest
+	 * first (for filling the payments mirror).
+	 *
+	 * One `meta_key` query per id rather than an OR `meta_query`: the legacy (posts)
+	 * order store ignores `meta_query` in `wc_get_orders()` and would return every order.
+	 *
+	 * @return list<int>
+	 */
+	public static function find_debipro_order_ids(): array {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return array();
+		}
+
+		$ids = array();
+		foreach ( array( OrderMeta::SUBSCRIPTION_ID, OrderMeta::PAYMENT_ID ) as $key ) {
+			$found = wc_get_orders(
+				array(
+					'limit'    => -1,
+					'status'   => 'any',
+					'type'     => 'shop_order',
+					'meta_key' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'return'   => 'ids',
+				)
+			);
+			if ( is_array( $found ) ) {
+				$ids = array_merge( $ids, array_map( 'intval', $found ) );
+			}
+		}
+
+		$ids = array_values( array_unique( $ids ) );
+		sort( $ids );
+		return $ids;
+	}
+
+	/**
 	 * @return list<\WC_Order>
 	 */
 	private static function orders_by_meta( string $key, string $value ): array {

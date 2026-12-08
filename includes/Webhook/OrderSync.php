@@ -10,6 +10,7 @@ namespace DebiPro\Webhook;
 
 use Debi\DebiClient;
 use DebiPro\Infrastructure\DebiClientFactory;
+use DebiPro\Payment\PaymentsTable;
 use DebiPro\Projection\OrderMeta;
 use DebiPro\Projection\OrderProjector;
 use DebiPro\Subscription\SubscriptionsTable;
@@ -237,9 +238,6 @@ final class OrderSync {
 	 * @return string Result code.
 	 */
 	public static function reproject_order( \WC_Order $order ): string {
-		$subscription_id = (string) $order->get_meta( OrderMeta::SUBSCRIPTION_ID );
-		$payment_id      = (string) $order->get_meta( OrderMeta::PAYMENT_ID );
-
 		try {
 			$client = self::client();
 		} catch ( \Throwable $e ) {
@@ -247,27 +245,69 @@ final class OrderSync {
 		}
 
 		try {
-			if ( OrderMeta::is_checkout_plan( $order ) && '' !== $subscription_id ) {
-				$subscription = $client->subscriptions->retrieve( $subscription_id );
-				$status       = isset( $subscription->status ) ? (string) $subscription->status : '';
-				$payments     = DebiSnapshotFetcher::list_payments_for_subscription( $client, $subscription_id );
-				return OrderProjector::apply( $order, $status, $payments, 'Debi reconcile. ' );
-			}
-
-			$snapshot = DebiSnapshotFetcher::for_payment( $client, $payment_id, $subscription_id );
-			$payments = array();
-			if ( $snapshot['payment'] ) {
-				$payments[] = DebiSnapshotFetcher::payment_row( $snapshot['payment'] );
-			}
-			return OrderProjector::apply(
-				$order,
-				$snapshot['subscription_status'],
-				$payments,
-				'Debi reconcile. '
-			);
+			$fetched = self::fetch_order_payments( $client, $order );
+			self::mirror_payments( $order, $fetched['payments'] );
+			return OrderProjector::apply( $order, $fetched['subscription_status'], $fetched['payments'], 'Debi reconcile. ' );
 		} catch ( \Throwable $e ) {
 			self::log( 'Reproject failed for order: ' . $e->getMessage() );
 			return 'fetch_failed';
+		}
+	}
+
+	/**
+	 * Refresh only the payments mirror for an order from live Debi data: no projection
+	 * meta, no status change, no `debipro_payment_projected` action. Backs
+	 * `wp debipro sync-payments`, which fills the mirror for orders projected before it
+	 * existed.
+	 *
+	 * @return int Payments mirrored.
+	 * @throws \Throwable When the Debi client cannot be built or Debi cannot be reached.
+	 */
+	public static function mirror_order_payments( \WC_Order $order ): int {
+		$payments = self::fetch_order_payments( self::client(), $order )['payments'];
+		self::mirror_payments( $order, $payments );
+		return count( $payments );
+	}
+
+	/**
+	 * The live Debi payments that belong to an order: every charge of the subscription
+	 * for a checkout plan, just the order's own charge otherwise.
+	 *
+	 * @return array{subscription_status: string, payments: list<array<string, mixed>>}
+	 */
+	private static function fetch_order_payments( DebiClient $client, \WC_Order $order ): array {
+		$subscription_id = (string) $order->get_meta( OrderMeta::SUBSCRIPTION_ID );
+		$payment_id      = (string) $order->get_meta( OrderMeta::PAYMENT_ID );
+
+		if ( OrderMeta::is_checkout_plan( $order ) && '' !== $subscription_id ) {
+			$subscription = $client->subscriptions->retrieve( $subscription_id );
+			return array(
+				'subscription_status' => isset( $subscription->status ) ? (string) $subscription->status : '',
+				'payments'            => DebiSnapshotFetcher::list_payments_for_subscription( $client, $subscription_id ),
+			);
+		}
+
+		$snapshot = DebiSnapshotFetcher::for_payment( $client, $payment_id, $subscription_id );
+		return array(
+			'subscription_status' => $snapshot['subscription_status'],
+			'payments'            => $snapshot['payment'] ? array( DebiSnapshotFetcher::payment_row( $snapshot['payment'] ) ) : array(),
+		);
+	}
+
+	/**
+	 * Best-effort upsert of the payments mirror for an order. Never fails the webhook
+	 * or the reconcile: the projection meta is still written either way.
+	 *
+	 * @param list<array<string, mixed>> $payments {@see DebiSnapshotFetcher::payment_row()} rows.
+	 */
+	private static function mirror_payments( \WC_Order $order, array $payments ): void {
+		$order_id = (int) $order->get_id();
+		foreach ( $payments as $row ) {
+			try {
+				PaymentsTable::upsert( $row, $order_id );
+			} catch ( \Throwable $e ) {
+				self::log( 'Payments table upsert failed: ' . $e->getMessage() );
+			}
 		}
 	}
 
@@ -319,6 +359,8 @@ final class OrderSync {
 				array_values( array_slice( $processed, -self::MAX_PROCESSED_EVENTS ) )
 			);
 		}
+
+		self::mirror_payments( $order, $payments );
 
 		return OrderProjector::apply(
 			$order,

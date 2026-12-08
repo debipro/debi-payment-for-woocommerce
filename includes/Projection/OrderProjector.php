@@ -96,7 +96,9 @@ final class OrderProjector {
 		 * code, not here.
 		 *
 		 * @param \WC_Order $order               The order whose projection was applied.
-		 * @param array     $payments            Payment rows ([{id, amount, status}, ...]).
+		 * @param array     $payments            Payment rows ([{id, amount, status, …}, ...]); rows built
+		 *                                       from Debi also carry the payments-mirror columns
+		 *                                       (charge_date, subscription_payment_number, …).
 		 * @param string    $subscription_status Debi subscription status ('' for inbound one-offs).
 		 * @param array     $context             {
 		 *     @type bool   $is_checkout    Whether this is a checkout installment plan (vs inbound).
