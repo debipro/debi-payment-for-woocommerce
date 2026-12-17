@@ -28,7 +28,8 @@
         "build": "wp-scripts build",
         "build:translations": "bash bin/build-translations.sh",
         "package": "bash bin/build-plugin-zip.sh",
-        "zip": "npm run package"
+        "zip": "npm run package",
+        "sync:debi-php": "bash bin/sync-debi-php.sh"
     },
     "devDependencies": {
         "@babel/runtime": "^8.0.0",

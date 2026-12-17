@@ -15,7 +15,7 @@ final class Debi
     /**
      * SDK version. Single source of truth: the VERSION file at the package root.
      */
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.1';
 
     /**
      * Default Debi API version pinned by this SDK release. Sent via the `Debi-Version`

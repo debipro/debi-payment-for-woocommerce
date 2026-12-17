@@ -105,6 +105,46 @@ abstract class AbstractService
     }
 
     /**
+     * Invoke a state-machine action and return the resource it acted on.
+     * These endpoints answer with `{"message": ...}` or an empty 202 rather
+     * than the resource, so it is retrieved once the action has succeeded.
+     * The retrieve drops the idempotency key, which belongs to the action.
+     *
+     * @template T of DebiObject
+     *
+     * @param class-string<T>                         $expect
+     * @param array<string,mixed>|RequestOptions|null $opts
+     *
+     * @return T
+     */
+    protected function resourceAction(
+        string $verb,
+        string $basePath,
+        string $id,
+        string $expect,
+        array|RequestOptions|null $opts = null,
+    ): DebiObject {
+        $options = RequestOptions::parse($opts);
+
+        $result = $this->customAction($verb, $basePath, $id, [], $options);
+        if ($result instanceof $expect) {
+            return $result;
+        }
+
+        $resource = $this->request(
+            'GET',
+            "{$basePath}/{$id}",
+            [],
+            new RequestOptions($options->apiKey, $options->apiVersion, null, $options->headers),
+            $expect,
+        );
+        if (!$resource instanceof $expect) {
+            throw new \UnexpectedValueException("Expected {$expect} from {$basePath}/{$id}.");
+        }
+        return $resource;
+    }
+
+    /**
      * Invoke a sub-resource verb that lives directly under the resource path,
      * with no `/actions/` prefix — e.g. `POST /v1/payment_methods/{id}/attach`
      * (not `/v1/payment_methods/{id}/actions/attach`). The Debi API uses both

@@ -133,12 +133,14 @@ debi-payment-for-woocommerce/
 ├── .wp-env.json                       # default workbench (single-site)
 ├── .wp-env.multisite.json             # opt-in multisite profile
 ├── package.json                       # npm: wp-env + wp-scripts (dev only)
-├── composer.json                      # composer: dev tools + future debi-php
+├── composer.json                      # composer: PHPCS / PHPUnit (dev only)
+├── lib/debi-php/                      # vendored [debi/debi-php](https://packagist.org/packages/debi/debi-php) (shipped)
 ├── phpcs.xml.dist                     # WordPress + PHPCompatibility ruleset
 ├── phpunit.xml.dist                   # smoke test config
 ├── .distignore                        # what NOT to ship to WordPress.org
 │
 ├── bin/                               # dev-only — excluded from release ZIP
+│   ├── sync-debi-php.sh               # refresh lib/debi-php from a Packagist tag
 │   ├── seed.php                       # idempotent seeder (auto-detects multisite)
 │   └── fixtures.json                  # declarative seed data
 │
@@ -148,35 +150,42 @@ debi-payment-for-woocommerce/
 │
 └── .github/workflows/
     ├── ci.yml                         # PHPCS + PHPUnit + Plugin Check
-    └── release.yml                    # manual: WP.org SVN + GitHub Releases
+    └── release.yml                    # tag-driven: WP.org SVN + GitHub Releases
 ```
+
+## Updating the Debi PHP SDK
+
+Runtime uses the **vendored** copy under `lib/debi-php/` (custom autoloader; no
+Composer `vendor/` in the wordpress.org ZIP). Transport goes through
+`WpDebiHttpClient` → `wp_remote_request`, so the SDK never needs its PSR-17/18
+`DefaultClient` stack.
+
+Do **not** hand-edit `lib/debi-php`. Sync from a published tag:
+
+```bash
+npm run sync:debi-php -- 0.2.1   # or: bin/sync-debi-php.sh 0.2.1
+# omit the version to take the latest stable on Packagist
+```
+
+Then run `npm test`, commit the `lib/debi-php` diff, and drop any temporary
+call-site workarounds the new SDK already fixes.
 
 ## Release pipeline
 
-`.github/workflows/release.yml` is deliberately **inert** during this
-refactor phase (it only runs on `workflow_dispatch`). It already implements
-the full build:
+`.github/workflows/release.yml` runs on `v*` tags (and `workflow_dispatch`):
 
-1. `composer install --no-dev --optimize-autoloader` (bundles `debi-php` once
-   it is added as a Composer dependency)
-2. `npm ci && npm run build` (bundles `debi-js` once it has a `src/` entry
-   point)
-3. `10up/action-wordpress-plugin-deploy` to push the filtered tree (per
-   `.distignore`) to WordPress.org SVN
-4. `softprops/action-gh-release` to attach the same ZIP to a GitHub Release
+1. Build the distributable ZIP (`npm run package` / `.distignore`)
+2. `10up/action-wordpress-plugin-deploy` to WordPress.org SVN
+3. `softprops/action-gh-release` with the same ZIP
 
-When the plugin rewrite is done and ready for a release:
-
-1. Add the WordPress.org SVN credentials as `WP_ORG_SVN_USERNAME` /
-   `WP_ORG_SVN_PASSWORD` secrets in the repo settings.
-2. Flip the workflow trigger to `push: tags: ["v*"]`.
-3. Tag and push: `git tag v1.2.0 && git push --tags`.
+Before tagging: bump `Version` / `Stable tag`, set `Tested up to` current, and
+confirm Plugin Check is green on the tag.
 
 ## Contributing
 
-1. Branch off `refactor` (or `main` once the rewrite has landed).
+1. Branch off `main`.
 2. `npm run lint && npm test` should be green before opening a PR.
-3. CI runs PHPCS, PHPUnit (PHP 7.4 + 8.1, smoke suite only for now), and the
+3. CI runs PHPCS, PHPUnit, and the
    official [Plugin Check](https://wordpress.org/plugins/plugin-check/)
    action. A full WP-version + single/multisite matrix lands together with
    real integration tests in the rewrite.

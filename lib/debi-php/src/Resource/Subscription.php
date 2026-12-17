@@ -35,6 +35,9 @@ use Debi\DebiObject;
  * @property Customer       $customer
  * @property PaymentMethod  $payment_method
  * @property ?int           $auto_retries_max_attempts
+ * @property ?int           $can_auto_retry_until_day  day of month (1–31, or -1 for the last day) until which generated payments may auto-retry
+ * @property ?string        $session_id                the checkout Session that created this subscription, if any
+ * @property ?string        $link_id                   the Link that Session belongs to, if any
  * @property ?DebiObject    $metadata
  */
 final class Subscription extends ApiResource

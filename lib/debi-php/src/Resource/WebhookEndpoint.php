@@ -20,6 +20,7 @@ use Debi\ApiResource;
  * @property array<string>  $enabled_events
  * @property ?string        $secret
  * @property int            $failed_lately_count
+ * @property int            $success_lately_count
  * @property string         $created_at
  * @property string         $updated_at
  */

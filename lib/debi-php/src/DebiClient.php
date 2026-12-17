@@ -7,6 +7,7 @@ namespace Debi;
 use Debi\HttpClient\ClientInterface as HttpClientInterface;
 use Debi\HttpClient\DefaultClient;
 use Debi\Service\AbstractService;
+use Debi\Service\AccountService;
 use Debi\Service\BillingPortalConfigurationService;
 use Debi\Service\BillingPortalSessionService;
 use Debi\Service\CustomerService;
@@ -32,6 +33,7 @@ use Debi\Service\WebhookEndpointService;
  *     $debi = new \Debi\DebiClient('sk_live_...');
  *     $customer = $debi->customers->create(['email' => 'a@b.com']);
  *
+ * @property-read AccountService $account
  * @property-read CustomerService $customers
  * @property-read PaymentService $payments
  * @property-read SubscriptionService $subscriptions
@@ -119,6 +121,7 @@ final class DebiClient
     private function buildService(string $name): AbstractService
     {
         return match ($name) {
+            'account' => new AccountService($this->requestor),
             'customers' => new CustomerService($this->requestor),
             'payments' => new PaymentService($this->requestor),
             'subscriptions' => new SubscriptionService($this->requestor),
@@ -136,7 +139,7 @@ final class DebiClient
             'billingPortalConfigurations' => new BillingPortalConfigurationService($this->requestor),
             default => throw new \InvalidArgumentException(
                 "Unknown Debi service: '{$name}'. "
-                . "Available: customers, payments, subscriptions, mandates, paymentMethods, "
+                . "Available: account, customers, payments, subscriptions, mandates, paymentMethods, "
                 . "refunds, sessions, links, events, exports, imports, gateways, webhookEndpoints, "
                 . "billingPortalSessions, billingPortalConfigurations."
             ),

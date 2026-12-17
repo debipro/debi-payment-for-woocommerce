@@ -71,9 +71,7 @@ final class CustomerService extends AbstractService
      */
     public function archive(string $id, array|RequestOptions|null $opts = null): Customer
     {
-        /** @var Customer $obj */
-        $obj = $this->customAction('archive', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('archive', self::BASE, $id, Customer::class, $opts);
     }
 
     /**
@@ -81,9 +79,7 @@ final class CustomerService extends AbstractService
      */
     public function restore(string $id, array|RequestOptions|null $opts = null): Customer
     {
-        /** @var Customer $obj */
-        $obj = $this->customAction('restore', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('restore', self::BASE, $id, Customer::class, $opts);
     }
 
     /**

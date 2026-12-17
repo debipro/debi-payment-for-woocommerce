@@ -60,9 +60,7 @@ final class MandateService extends AbstractService
      */
     public function revoke(string $id, array|RequestOptions|null $opts = null): Mandate
     {
-        /** @var Mandate $obj */
-        $obj = $this->customAction('revoke', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('revoke', self::BASE, $id, Mandate::class, $opts);
     }
 
     /**
@@ -70,8 +68,6 @@ final class MandateService extends AbstractService
      */
     public function restore(string $id, array|RequestOptions|null $opts = null): Mandate
     {
-        /** @var Mandate $obj */
-        $obj = $this->customAction('restore', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('restore', self::BASE, $id, Mandate::class, $opts);
     }
 }

@@ -15,19 +15,16 @@ use Debi\DebiObject;
  * Exactly one of the instrument sub-objects is present, the one named by
  * `type`: a card payment method carries `card` and nothing else.
  *
- * `mercadopago` is newer than the published OpenAPI specification, which still
- * lists only the five types before it. It is documented here because the API
- * returns it; expect the spec to catch up.
- *
  * @property string      $id
  * @property string      $object
- * @property string      $type        one of `card`, `sepa_debit`, `cbu`, `cvu`, `transfer`, `mercadopago`
+ * @property string      $type        one of `card`, `sepa_debit`, `cbu`, `cvu`, `transfer`, `mercadopago`, `virtualpos`
  * @property ?DebiObject $card
  * @property ?DebiObject $cbu
  * @property ?DebiObject $cvu
  * @property ?DebiObject $sepa_debit
  * @property ?DebiObject $transfer
  * @property ?DebiObject $mercadopago
+ * @property ?DebiObject $virtualpos  a card enrolled through VirtualPos (Chile), bound to one gateway
  * @property bool        $livemode
  * @property ?DebiObject $metadata
  * @property ?string     $customer_id

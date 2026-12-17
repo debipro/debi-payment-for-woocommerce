@@ -16,9 +16,9 @@ use Debi\DebiObject;
  * `expires_at` field on the wire. A finished session is one with a
  * `completed_at`.
  *
- * `metadata` passed to {@see \Debi\Service\SessionService::create()} is stored
- * on the session itself and propagates to the `payment`, `subscription` or
- * `mandate` the session produces (reachable at `resource`). `customer_metadata`
+ * `metadata` passed to {@see \Debi\Service\SessionService::create()} propagates
+ * to the `payment`, `subscription` or `mandate` the session produces (reachable
+ * at `resource`); the session itself does not return it. `customer_metadata`
  * likewise lands on the created `Customer`.
  *
  * There is no `installment` session kind: `kind` is always `payment`,
@@ -63,7 +63,6 @@ use Debi\DebiObject;
  * @property ?DebiObject $next_action
  * @property ?DebiObject $resource                    the payment/subscription/mandate the session produced
  * @property ?string     $link_id
- * @property ?DebiObject $metadata                    key/value pairs stored on the session and copied onto the produced resource
  * @property DebiObject  $user                        branding of the organization that owns the session
  */
 final class Session extends ApiResource

@@ -7,6 +7,7 @@ namespace Debi\Service;
 use Debi\Collection;
 use Debi\DebiObject;
 use Debi\RequestOptions;
+use Debi\Resource\CreditCardBin;
 use Debi\Resource\PaymentMethod;
 
 /**
@@ -56,6 +57,19 @@ final class PaymentMethodService extends AbstractService
     public function search(array $params, array|RequestOptions|null $opts = null): Collection
     {
         return $this->requestCollection(self::BASE . '/search', $params, $opts);
+    }
+
+    /**
+     * Look up card metadata (network, issuer, funding) from the first 6–7
+     * digits of a card number.
+     *
+     * @param array<string,mixed>|RequestOptions|null $opts
+     */
+    public function lookupBin(string $bin, array|RequestOptions|null $opts = null): CreditCardBin
+    {
+        /** @var CreditCardBin $obj */
+        $obj = $this->request('POST', self::BASE . '/cc_bins', ['bin' => $bin], $opts, CreditCardBin::class);
+        return $obj;
     }
 
     /**

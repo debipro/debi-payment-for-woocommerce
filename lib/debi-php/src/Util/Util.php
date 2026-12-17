@@ -28,6 +28,7 @@ final class Util
      * @var array<string, class-string<DebiObject>>
      */
     private const RESOURCE_MAP = [
+        'account' => Resource\Account::class,
         'customer' => Resource\Customer::class,
         'payment' => Resource\Payment::class,
         'subscription' => Resource\Subscription::class,
@@ -41,6 +42,7 @@ final class Util
         'import' => Resource\Import::class,
         'gateway' => Resource\Gateway::class,
         'webhook' => Resource\WebhookEndpoint::class,
+        'webhook-message' => Resource\WebhookMessage::class,
         // Billing-portal resources use Stripe-style dotted discriminators
         // (see openapi components/schemas/BillingPortal*.yaml); the rest of
         // the surface area still uses bare snake_case names.

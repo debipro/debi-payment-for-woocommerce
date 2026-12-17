@@ -50,7 +50,9 @@ use Debi\DebiObject;
  * @property ?bool         $binary_mode
  * @property ?DebiObject   $metadata
  * @property ?DebiObject   $next_action
- * @property ?string       $recovery_link
+ * @property ?string       $return_url                   where the customer lands after an off-site payment step
+ * @property string        $hosted_payment_url           signed URL of the payment's hosted page
+ * @property ?string       $recovery_link                Deprecated: same value as `hosted_payment_url`; use that instead
  * @property DebiObject[]  $logs
  * @property Refund[]      $refunds
  */

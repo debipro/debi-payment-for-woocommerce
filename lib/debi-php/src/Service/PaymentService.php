@@ -74,9 +74,7 @@ final class PaymentService extends AbstractService
      */
     public function confirm(string $id, array|RequestOptions|null $opts = null): Payment
     {
-        /** @var Payment $obj */
-        $obj = $this->customAction('confirm', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('confirm', self::BASE, $id, Payment::class, $opts);
     }
 
     /**
@@ -84,9 +82,7 @@ final class PaymentService extends AbstractService
      */
     public function cancel(string $id, array|RequestOptions|null $opts = null): Payment
     {
-        /** @var Payment $obj */
-        $obj = $this->customAction('cancel', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('cancel', self::BASE, $id, Payment::class, $opts);
     }
 
     /**
@@ -94,9 +90,7 @@ final class PaymentService extends AbstractService
      */
     public function retry(string $id, array|RequestOptions|null $opts = null): Payment
     {
-        /** @var Payment $obj */
-        $obj = $this->customAction('retry', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('retry', self::BASE, $id, Payment::class, $opts);
     }
 
     /**
@@ -104,9 +98,7 @@ final class PaymentService extends AbstractService
      */
     public function stopAutoRetrying(string $id, array|RequestOptions|null $opts = null): Payment
     {
-        /** @var Payment $obj */
-        $obj = $this->customAction('stop_auto_retrying', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('stop_auto_retrying', self::BASE, $id, Payment::class, $opts);
     }
 
     /**

@@ -71,9 +71,7 @@ final class SubscriptionService extends AbstractService
      */
     public function cancel(string $id, array|RequestOptions|null $opts = null): Subscription
     {
-        /** @var Subscription $obj */
-        $obj = $this->customAction('cancel', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('cancel', self::BASE, $id, Subscription::class, $opts);
     }
 
     /**
@@ -81,9 +79,7 @@ final class SubscriptionService extends AbstractService
      */
     public function pause(string $id, array|RequestOptions|null $opts = null): Subscription
     {
-        /** @var Subscription $obj */
-        $obj = $this->customAction('pause', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('pause', self::BASE, $id, Subscription::class, $opts);
     }
 
     /**
@@ -91,8 +87,6 @@ final class SubscriptionService extends AbstractService
      */
     public function resume(string $id, array|RequestOptions|null $opts = null): Subscription
     {
-        /** @var Subscription $obj */
-        $obj = $this->customAction('resume', self::BASE, $id, [], $opts);
-        return $obj;
+        return $this->resourceAction('resume', self::BASE, $id, Subscription::class, $opts);
     }
 }
