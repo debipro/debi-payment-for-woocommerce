@@ -2,7 +2,7 @@
 Contributors: systemdebi
 Tags: payment, gateway, debit, installments, subscriptions
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.7.0
 Requires PHP: 8.1
 License: GPLv2 or later
@@ -120,6 +120,11 @@ Yes! The plugin is fully translatable. Translation files can be created using th
 
 = 1.7.0 =
 * Mandate (adhesion) links: a mandate created from a hosted payment link now materializes the same $0 "adhesion" order the embedded checkout produces, attributed to the product carried in the link metadata. The webhook endpoint subscribes to `mandate.created` and dedupes against the embedded order by mandate id, so each mandate yields exactly one order. Run `wp debipro setup-webhooks` after updating so existing endpoints pick up the new event
+* Payments: local per-site mirror of Debi payments for admin and reconciliation
+* Webhooks: retry transient delivery failures, follow refunds, serialize order routing so concurrent deliveries cannot duplicate inbound orders, and ignore resources stamped for another site of a shared Debi account
+* Subscriptions: mirror fixed-count subscriptions that carry a product; link mirror rows to the WordPress user owning the customer email when metadata has no `wp_user_id`
+* Bundled Debi PHP SDK updated to 0.2.1 (action methods such as pause/resume/cancel return the resource after the action succeeds)
+* Declared compatibility with WordPress 7.2 ("Tested up to")
 
 = 1.6.0 =
 * Subscriptions: the "Payment method" column now reflects the instrument type — cards show network + last four + issuer bank ("Visa ···4242 · Banco Galicia"), CBU shows the bank + last four, CVU shows "CVU ···1691". The mirror now stores the card issuer (new `card_issuer` column) and reads the canonical Debi card fields (`network`, `issuer`, `last_four_digits`) and the CBU/CVU instrument objects
@@ -182,7 +187,7 @@ Yes! The plugin is fully translatable. Translation files can be created using th
 == Upgrade Notice ==
 
 = 1.7.0 =
-Hosted-link mandates now create the $0 adhesion order automatically. Re-run `wp debipro setup-webhooks` so endpoints subscribe to `mandate.created`. Recommended for all users.
+Hosted-link mandates, payment mirror, webhook hardening, and Debi PHP SDK 0.2.1. Re-run `wp debipro setup-webhooks` so endpoints subscribe to `mandate.created`. Recommended for all users.
 
 = 1.6.0 =
 Richer payment-method display on subscriptions (card network + issuer bank, CBU, CVU). Run `wp debipro reconcile-subscriptions` to backfill existing rows. Recommended for all users.
