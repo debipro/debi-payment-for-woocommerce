@@ -52,6 +52,11 @@
 		<exclude-pattern>tests/*</exclude-pattern>
 	</rule>
 
+	<!-- Unit tests stub $wpdb (e.g. SyncLock GET_LOCK); not production code. -->
+	<rule ref="WordPress.WP.GlobalVariablesOverride.Prohibited">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+
     <!-- Throwing an exception with a message variable is not screen output. -->
     <rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
         <exclude-pattern>includes/Infrastructure/*</exclude-pattern>

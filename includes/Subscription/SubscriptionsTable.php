@@ -302,8 +302,8 @@ final class SubscriptionsTable {
 	 * @return array<string, mixed>
 	 */
 	public static function row_from_resource( Subscription $sub ): array {
-		$md       = $sub->metadata ?? null;
-		$customer = $sub->customer ?? null;
+		$md        = $sub->metadata ?? null;
+		$customer  = $sub->customer ?? null;
 		$pm        = $sub->payment_method ?? null;
 		$pm_fields = self::payment_fields( $pm );
 
@@ -555,8 +555,8 @@ final class SubscriptionsTable {
 
 		switch ( self::obj_str( $pm, 'type' ) ) {
 			case 'card':
-				$card          = $pm->card ?? null;
-				$out['brand']  = self::obj_str( $card, 'network' );
+				$card         = $pm->card ?? null;
+				$out['brand'] = self::obj_str( $card, 'network' );
 				if ( '' === $out['brand'] ) {
 					$out['brand'] = self::obj_str( $card, 'brand' );
 				}
@@ -564,13 +564,13 @@ final class SubscriptionsTable {
 				$out['last4']  = self::card_last4( $card );
 				break;
 			case 'cbu':
-				$cbu            = $pm->cbu ?? null;
-				$out['brand']   = self::obj_str( $cbu, 'bank' );
-				$out['last4']   = self::card_last4( $cbu );
+				$cbu          = $pm->cbu ?? null;
+				$out['brand'] = self::obj_str( $cbu, 'bank' );
+				$out['last4'] = self::card_last4( $cbu );
 				break;
 			case 'cvu':
-				$cvu            = $pm->cvu ?? null;
-				$out['last4']   = self::card_last4( $cvu );
+				$cvu          = $pm->cvu ?? null;
+				$out['last4'] = self::card_last4( $cvu );
 				break;
 		}
 

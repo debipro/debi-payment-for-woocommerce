@@ -56,6 +56,8 @@ node_modules
 README.md
 CHANGELOG.md
 CONTRIBUTING.md
+CONTEXT.md
+DESIGN.md
 
 # AI agent tooling (dev-only, never ships to end users)
 .claude
