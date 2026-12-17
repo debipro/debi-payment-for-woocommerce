@@ -171,6 +171,7 @@ function debipro_init_payment_gateway() {
 
 	\DebiPro\Admin\OrderActions::init();
 	\DebiPro\Admin\SubscriptionsPage::init();
+	\DebiPro\Admin\PaymentsPage::init();
 	\DebiPro\Webhook\ReconcileScheduler::init();
 	\DebiPro\Cli\ReconcileOrdersCommand::register();
 	\DebiPro\Cli\ReconcileSubscriptionsCommand::register();

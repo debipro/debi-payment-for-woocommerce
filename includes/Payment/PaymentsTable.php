@@ -202,6 +202,140 @@ final class PaymentsTable {
 	}
 
 	/**
+	 * Number of mirror rows on the current site, optionally filtered.
+	 *
+	 * @param string $status Exact status filter, or '' for all.
+	 * @param string $search Payment id, subscription id or order id, or '' for none.
+	 */
+	public static function count_rows( string $status = '', string $search = '' ): int {
+		global $wpdb;
+		$table = self::table_name();
+
+		list( $where, $params ) = self::where( $status, $search );
+		if ( array() === $params ) {
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+
+		return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT COUNT(*) FROM {$table}{$where}", $params ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $where holds only fixed conditions with placeholders.
+		);
+	}
+
+	/**
+	 * A page of mirror rows on the current site for the admin list screen.
+	 *
+	 * `$orderby` is whitelisted and `$order` normalized, so the (necessarily
+	 * interpolated) ORDER BY clause can never carry caller input. Ties break on
+	 * `payment_id` so paging is stable.
+	 *
+	 * @param int    $per_page Rows per page (1..200).
+	 * @param int    $offset   Zero-based row offset.
+	 * @param string $status   Exact status filter, or '' for all.
+	 * @param string $search   Payment id, subscription id or order id, or '' for none.
+	 * @param string $orderby  A whitelisted column (see $allowed); defaults to charge_date.
+	 * @param string $order    ASC|DESC.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function paged_rows(
+		int $per_page = 20,
+		int $offset = 0,
+		string $status = '',
+		string $search = '',
+		string $orderby = 'charge_date',
+		string $order = 'DESC'
+	): array {
+		global $wpdb;
+		$table    = self::table_name();
+		$per_page = min( 200, max( 1, $per_page ) );
+		$offset   = max( 0, $offset );
+
+		$allowed = array(
+			'charge_date',
+			'effective_charged_date',
+			'estimated_accreditation_date',
+			'amount',
+			'status',
+			'order_id',
+			'subscription_payment_number',
+			'livemode',
+			'debi_created_at',
+			'debi_updated_at',
+			'created_at',
+			'updated_at',
+		);
+		if ( ! in_array( $orderby, $allowed, true ) ) {
+			$orderby = 'charge_date';
+		}
+		$order = ( 'ASC' === strtoupper( $order ) ) ? 'ASC' : 'DESC';
+
+		list( $where, $params ) = self::where( $status, $search );
+		$params[]               = $per_page;
+		$params[]               = $offset;
+
+		$sql = "SELECT * FROM {$table}{$where} ORDER BY {$orderby} {$order}, payment_id {$order} LIMIT %d OFFSET %d";
+
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- identifiers are whitelisted; values are placeholders.
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * Row count per status on the current site, for the list screen's filter links.
+	 *
+	 * @return array<string,int>
+	 */
+	public static function status_counts(): array {
+		global $wpdb;
+		$table = self::table_name();
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT status, COUNT(*) AS c FROM {$table} GROUP BY status", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			ARRAY_A
+		);
+
+		$out = array();
+		if ( is_array( $rows ) ) {
+			foreach ( $rows as $r ) {
+				$out[ (string) ( $r['status'] ?? '' ) ] = (int) ( $r['c'] ?? 0 );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * WHERE clause (with leading space, or '') and its bound values for the list filters.
+	 * A numeric search also matches the order id.
+	 *
+	 * @return array{0:string, 1:array<int,mixed>}
+	 */
+	private static function where( string $status, string $search ): array {
+		$conditions = array();
+		$params     = array();
+
+		if ( '' !== $status ) {
+			$conditions[] = 'status = %s';
+			$params[]     = $status;
+		}
+
+		$search = trim( $search );
+		if ( '' !== $search ) {
+			if ( ctype_digit( $search ) ) {
+				$conditions[] = '(payment_id = %s OR subscription_id = %s OR order_id = %d)';
+				array_push( $params, $search, $search, (int) $search );
+			} else {
+				$conditions[] = '(payment_id = %s OR subscription_id = %s)';
+				array_push( $params, $search, $search );
+			}
+		}
+
+		return array(
+			array() === $conditions ? '' : ' WHERE ' . implode( ' AND ', $conditions ),
+			$params,
+		);
+	}
+
+	/**
 	 * Coerce a value to the shape its column expects; NULL for an absent nullable column.
 	 *
 	 * @param mixed $value
