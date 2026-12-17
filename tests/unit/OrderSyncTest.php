@@ -47,9 +47,11 @@ final class OrderSyncTest extends TestCase {
 		$this->assertSame( 'ignored', $result );
 	}
 
-	public function test_non_created_mandate_event_is_ignored(): void {
+	public function test_non_created_mandate_event_refreshes_the_mirror_via_client(): void {
+		// Every mandate event re-fetches the mandate to refresh the local mirror, so it
+		// reaches for the client (and fails there: no gateway settings).
 		$result = OrderSync::handle( 'EV1', 'mandate.revoked', '', '', 'MA1' );
-		$this->assertSame( 'ignored', $result );
+		$this->assertSame( 'client_error', $result );
 	}
 
 	public function test_mandate_created_without_id_is_reported(): void {

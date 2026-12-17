@@ -829,8 +829,49 @@ msgid "Debi Payments"
 msgstr "Pagos de Debi"
 
 #: includes/Admin/PaymentsPage.php:93
-msgid "Debi charges behind this store's orders, one row per payment. Read-only; kept current by webhooks, the daily reconcile and \"wp debipro sync-payments\"."
-msgstr "Cobros de Debi asociados a los pedidos de esta tienda, una fila por pago. Solo lectura; se mantiene actualizado con los webhooks, la reconciliación diaria y \"wp debipro sync-payments\"."
+msgid "This store's Debi charges, one row per payment, including those without an order. Read-only; kept current by webhooks, the daily reconcile, \"wp debipro sync-payments\" and \"wp debipro sync-mirror payments\"."
+msgstr "Cobros de Debi de esta tienda, una fila por pago, incluidos los que no tienen pedido. Solo lectura; se mantiene actualizado con los webhooks, la reconciliación diaria, \"wp debipro sync-payments\" y \"wp debipro sync-mirror payments\"."
+
+#: includes/Admin/PaymentsListTable.php
+#: includes/Admin/MandatesListTable.php
+msgid "Without order"
+msgstr "Sin pedido"
+
+#: includes/Admin/MandatesPage.php
+msgid "Debi Mandates"
+msgstr "Adhesiones de Debi"
+
+#: includes/Admin/MandatesPage.php
+msgid "This store's Debi mandates (adhesions), one row per mandate, including those without a $0 adhesion order. Read-only; kept current by webhooks and \"wp debipro sync-mirror mandates\"."
+msgstr "Adhesiones (mandatos) de Debi de esta tienda, una fila por adhesión, incluidas las que no tienen pedido de adhesión de $0. Solo lectura; se mantiene actualizado con los webhooks y \"wp debipro sync-mirror mandates\"."
+
+#: includes/Admin/MandatesPage.php
+msgid "Search mandates"
+msgstr "Buscar adhesiones"
+
+#: includes/Admin/MandatesListTable.php
+msgctxt "mandates column"
+msgid "Mandate"
+msgstr "Adhesión"
+
+#: includes/Admin/MandatesListTable.php
+msgctxt "mandates filter"
+msgid "All"
+msgstr "Todas"
+
+#: includes/Admin/MandatesListTable.php
+msgid "No Debi mandates on this store yet."
+msgstr "Todavía no hay adhesiones de Debi en esta tienda."
+
+#: includes/Admin/MandatesListTable.php
+msgctxt "mandate status"
+msgid "Active"
+msgstr "Activa"
+
+#: includes/Admin/MandatesListTable.php
+msgctxt "mandate status"
+msgid "Revoked"
+msgstr "Revocada"
 
 #: includes/Admin/PaymentsPage.php:98
 msgid "Search payments"

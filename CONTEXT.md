@@ -17,8 +17,12 @@ Summarized money fields stored on a WooCommerce order (`amount_paid`, `amount_ov
 _Avoid_: ledger, balance, running total
 
 **Payments mirror** (`{prefix}debipro_payments`):
-Per-site table with one row per Debi payment, linked to the order it was projected onto (`order_id`): installment number, amounts, status and the charge / effective-charge / estimated-accreditation days. Written wherever the projection is (webhook, reconcile) and by `wp debipro sync-payments`; the payment projection is the per-order summary of these rows.
+Per-site table with one row per Debi payment of the site: installment number, amounts, status, the charge / effective-charge / estimated-accreditation days, the Debi customer, and the order it was projected onto (`order_id`, 0 for a charge no order could be attributed to). Written wherever the projection is (webhook, reconcile), by `wp debipro sync-payments` and by `wp debipro sync-mirror payments`; the payment projection is the per-order summary of the rows with an order.
 _Avoid_: ledger, transactions table
+
+**Mandates mirror** (`{prefix}debipro_mandates`):
+Per-site table with one row per Debi mandate (adhesion) of the site: status, card, the Debi customer, the product from its metadata, and its $0 adhesion order (`order_id`, 0 when none was created). Written by the `mandate.*` webhooks and by `wp debipro sync-mirror mandates`.
+_Avoid_: adhesions table
 
 **Payment status** (order meta `_debipro_payment_status`):
 Merchant-facing health of the plan or charge: `current`, `past_due`, `paid`, or `cancelled`. Distinct from WooCommerce order status.

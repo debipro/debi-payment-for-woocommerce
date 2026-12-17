@@ -90,7 +90,7 @@ final class PaymentsPage {
 		<div class="wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Debi Payments', 'debi-payment-for-woocommerce' ); ?></h1>
 			<p class="description">
-				<?php esc_html_e( 'Debi charges behind this store\'s orders, one row per payment. Read-only; kept current by webhooks, the daily reconcile and "wp debipro sync-payments".', 'debi-payment-for-woocommerce' ); ?>
+				<?php esc_html_e( 'This store\'s Debi charges, one row per payment, including those without an order. Read-only; kept current by webhooks, the daily reconcile, "wp debipro sync-payments" and "wp debipro sync-mirror payments".', 'debi-payment-for-woocommerce' ); ?>
 			</p>
 			<?php $table->views(); ?>
 			<form method="get">

@@ -172,17 +172,20 @@ function debipro_init_payment_gateway() {
 	\DebiPro\Admin\OrderActions::init();
 	\DebiPro\Admin\SubscriptionsPage::init();
 	\DebiPro\Admin\PaymentsPage::init();
+	\DebiPro\Admin\MandatesPage::init();
 	\DebiPro\Webhook\ReconcileScheduler::init();
 	\DebiPro\Cli\ReconcileOrdersCommand::register();
 	\DebiPro\Cli\ReconcileSubscriptionsCommand::register();
 	\DebiPro\Cli\MigrateSessionTypesCommand::register();
 	\DebiPro\Cli\SetupWebhooksCommand::register();
 	\DebiPro\Cli\SyncPaymentsCommand::register();
+	\DebiPro\Cli\SyncMirrorCommand::register();
 
-	// Ensure the local subscriptions / payments mirror tables exist and are up to
-	// date. Cheap (one option read each) unless a schema version changed.
+	// Ensure the local subscriptions / payments / mandates mirror tables exist and are
+	// up to date. Cheap (one option read each) unless a schema version changed.
 	\DebiPro\Subscription\SubscriptionsTable::maybe_install();
 	\DebiPro\Payment\PaymentsTable::maybe_install();
+	\DebiPro\Mandate\MandatesTable::maybe_install();
 }
 
 /**

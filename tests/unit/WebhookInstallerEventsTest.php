@@ -42,6 +42,8 @@ final class WebhookInstallerEventsTest extends TestCase {
 				'subscription.cancelled',
 				'subscription.finished',
 				'mandate.created',
+				'mandate.revoked',
+				'mandate.restored',
 			) as $expected
 		) {
 			$this->assertContains( $expected, $events, "Endpoint must subscribe to {$expected}." );

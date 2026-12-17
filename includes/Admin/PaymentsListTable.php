@@ -48,6 +48,7 @@ final class PaymentsListTable extends \WP_List_Table {
 		return array(
 			'payment_id'                   => __( 'Payment', 'debi-payment-for-woocommerce' ),
 			'order'                        => __( 'Order', 'debi-payment-for-woocommerce' ),
+			'customer'                     => __( 'Customer', 'debi-payment-for-woocommerce' ),
 			'subscription_payment_number'  => _x( 'Installment', 'payment column', 'debi-payment-for-woocommerce' ),
 			'amount'                       => __( 'Amount', 'debi-payment-for-woocommerce' ),
 			'status'                       => __( 'Status', 'debi-payment-for-woocommerce' ),
@@ -106,17 +107,25 @@ final class PaymentsListTable extends \WP_List_Table {
 	 * @return array<string,string>
 	 */
 	protected function get_views(): array {
-		$counts  = PaymentsTable::status_counts();
-		$current = $this->current_status();
-		$base    = menu_page_url( PaymentsPage::SLUG, false );
+		$counts        = PaymentsTable::status_counts();
+		$current       = $this->current_status();
+		$without_order = $this->without_order();
+		$base          = menu_page_url( PaymentsPage::SLUG, false );
 
-		$views        = array();
-		$views['all'] = sprintf(
+		$views                  = array();
+		$views['all']           = sprintf(
 			'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
 			esc_url( $base ),
-			'' === $current ? ' class="current"' : '',
+			'' === $current && ! $without_order ? ' class="current"' : '',
 			esc_html_x( 'All', 'payments filter', 'debi-payment-for-woocommerce' ),
 			(int) array_sum( $counts )
+		);
+		$views['without_order'] = sprintf(
+			'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
+			esc_url( add_query_arg( 'without_order', '1', $base ) ),
+			$without_order ? ' class="current"' : '',
+			esc_html__( 'Without order', 'debi-payment-for-woocommerce' ),
+			PaymentsTable::count_rows( '', '', true )
 		);
 
 		foreach ( $counts as $status => $count ) {
@@ -126,7 +135,7 @@ final class PaymentsListTable extends \WP_List_Table {
 			$views[ $status ] = sprintf(
 				'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
 				esc_url( add_query_arg( 'status', rawurlencode( $status ), $base ) ),
-				$current === $status ? ' class="current"' : '',
+				$current === $status && ! $without_order ? ' class="current"' : '',
 				esc_html( self::status_label( $status ) ),
 				(int) $count
 			);
@@ -161,9 +170,10 @@ final class PaymentsListTable extends \WP_List_Table {
 		$order   = ( isset( $_REQUEST['order'] ) && 'asc' === strtolower( (string) wp_unslash( $_REQUEST['order'] ) ) ) ? 'ASC' : 'DESC';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-		$this->items = PaymentsTable::paged_rows( $per_page, $offset, $status, $search, $orderby, $order );
+		$without_order = $this->without_order();
+		$this->items   = PaymentsTable::paged_rows( $per_page, $offset, $status, $search, $orderby, $order, $without_order );
 
-		$total = PaymentsTable::count_rows( $status, $search );
+		$total = PaymentsTable::count_rows( $status, $search, $without_order );
 		$this->set_pagination_args(
 			array(
 				'total_items' => $total,
@@ -206,6 +216,34 @@ final class PaymentsListTable extends \WP_List_Table {
 			$label .= '<br><span class="description">' . esc_html( $name ) . '</span>';
 		}
 		return $label;
+	}
+
+	/**
+	 * The Debi customer: name over email.
+	 *
+	 * @param array<string,mixed> $item
+	 */
+	public function column_customer( array $item ): string {
+		return self::customer_cell( $item );
+	}
+
+	/**
+	 * Customer name over email, or the Debi customer id when neither is known.
+	 *
+	 * @param array<string,mixed> $item
+	 */
+	public static function customer_cell( array $item ): string {
+		$name  = (string) ( $item['customer_name'] ?? '' );
+		$email = (string) ( $item['customer_email'] ?? '' );
+		if ( '' === $name && '' === $email ) {
+			$id = (string) ( $item['customer_id'] ?? '' );
+			return '' !== $id ? '<code>' . esc_html( $id ) . '</code>' : '&mdash;';
+		}
+		$out = esc_html( '' !== $name ? $name : $email );
+		if ( '' !== $name && '' !== $email ) {
+			$out .= '<br><span class="description">' . esc_html( $email ) . '</span>';
+		}
+		return $out;
 	}
 
 	/**
@@ -339,6 +377,11 @@ final class PaymentsListTable extends \WP_List_Table {
 	private function current_status(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter.
 		return isset( $_REQUEST['status'] ) ? sanitize_text_field( (string) wp_unslash( $_REQUEST['status'] ) ) : '';
+	}
+
+	private function without_order(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter.
+		return ! empty( $_REQUEST['without_order'] );
 	}
 
 	private function current_search(): string {

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Tucuota\DebiPaymentForWooCommerce\Tests\Unit;
 
+use Debi\Resource\Customer;
 use Debi\Resource\Payment;
 use DebiPro\Payment\PaymentsTable;
 use DebiPro\Webhook\DebiSnapshotFetcher;
@@ -112,14 +113,49 @@ final class PaymentsTableTest extends TestCase {
 		$this->assertStringContainsString( 'updated_at = VALUES(updated_at)', $sql );
 	}
 
-	public function test_upsert_skips_rows_without_payment_or_order(): void {
+	public function test_row_from_resource_maps_customer_and_product_metadata(): void {
+		$customer        = new Customer();
+		$customer->id    = 'CS1';
+		$customer->name  = 'Customer One';
+		$customer->email = 'customer@example.com';
+
+		$payment           = new Payment();
+		$payment->id       = 'PY4';
+		$payment->customer = $customer;
+		$payment->metadata = array( 'product_id' => '229' );
+
+		$row = PaymentsTable::row_from_resource( $payment );
+
+		$this->assertSame( 'CS1', $row['customer_id'] );
+		$this->assertSame( 'Customer One', $row['customer_name'] );
+		$this->assertSame( 'customer@example.com', $row['customer_email'] );
+		$this->assertSame( 229, $row['product_id'] );
+		$this->assertSame( '', $row['link_id'] );
+	}
+
+	public function test_upsert_keeps_a_payment_without_order(): void {
 		$wpdb            = $this->fake_wpdb();
 		$GLOBALS['wpdb'] = $wpdb; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Test double.
 
-		PaymentsTable::upsert( array( 'payment_id' => '' ), 1 );
-		PaymentsTable::upsert( array( 'payment_id' => 'PY1' ), 0 );
+		PaymentsTable::upsert( array( 'payment_id' => '' ) );
+		$this->assertCount( 0, $wpdb->queries, 'A row without a payment id is never written.' );
 
-		$this->assertCount( 0, $wpdb->queries );
+		PaymentsTable::upsert( array( 'payment_id' => 'PY1' ) );
+		$this->assertCount( 1, $wpdb->queries );
+		$this->assertSame( 0, $wpdb->queries[0][1][1], 'A charge with no order is stored with order_id 0.' );
+	}
+
+	public function test_upsert_never_unlinks_a_known_order_or_product(): void {
+		$wpdb            = $this->fake_wpdb();
+		$GLOBALS['wpdb'] = $wpdb; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Test double.
+
+		PaymentsTable::upsert( array( 'payment_id' => 'PY1' ) );
+
+		$sql = $wpdb->queries[0][0];
+		$this->assertStringContainsString( 'order_id = IF(VALUES(order_id) = 0, order_id, VALUES(order_id))', $sql );
+		$this->assertStringContainsString( 'product_id = IF(VALUES(product_id) = 0, product_id, VALUES(product_id))', $sql );
+		$this->assertStringContainsString( "customer_id = IF(VALUES(customer_id) = '', customer_id, VALUES(customer_id))", $sql );
+		$this->assertStringContainsString( 'status = VALUES(status)', $sql );
 	}
 
 	private function fake_wpdb(): object {

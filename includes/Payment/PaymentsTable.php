@@ -11,15 +11,16 @@ namespace DebiPro\Payment;
 use Debi\Resource\Payment;
 
 /**
- * Local mirror of the Debi payments (charges) behind this site's orders, one row
- * per payment, so questions like "which installments are overdue and since when"
- * are a SQL query instead of a Debi API round-trip per order.
+ * Local mirror of this site's Debi payments (charges), one row per payment, so
+ * questions like "which installments are overdue and since when" or "which charges
+ * have no order" are a SQL query instead of a Debi API round-trip per payment.
  *
- * A per-site table (on `$wpdb->prefix`), like the subscriptions mirror: a payment
- * belongs to the store (blog) whose order it settles. Written only where the
- * plugin already holds the live Debi payments for an order — the webhook
- * projection, the reconcile, and `wp debipro sync-payments` — so every row is
- * linked to the order it was projected onto (`order_id`).
+ * A per-site table (on `$wpdb->prefix`), like the subscriptions mirror. Rows linked
+ * to the order they were projected onto carry its `order_id`; a charge with no order
+ * to attribute it to (no product metadata, not from a store checkout) is still kept,
+ * with `order_id = 0`. Written by the webhook, the reconcile,
+ * `wp debipro sync-payments` (orders) and `wp debipro sync-mirror payments` (the
+ * whole account).
  *
  * The order's projection meta (`_debipro_amount_paid`, …) stays the summary that
  * list screens read; this table is the per-payment detail behind it. Debi remains
@@ -31,14 +32,25 @@ use Debi\Resource\Payment;
 final class PaymentsTable {
 
 	/** Bump when the schema changes so {@see maybe_install()} re-runs dbDelta. */
-	public const DB_VERSION = '1';
+	public const DB_VERSION = '2';
 
 	private const VERSION_OPTION = 'debipro_payments_db_version';
 	private const TABLE          = 'debipro_payments';
 
+	/**
+	 * Identity columns: once learned, an empty value (0 / '') never overwrites them, so
+	 * an account-wide sync that does not know the order cannot unlink a projected charge.
+	 */
+	private const STICKY_COLUMNS = array( 'order_id', 'product_id', 'link_id', 'customer_id' );
+
 	/** Columns refreshed from Debi on every sync (everything but the key and row timestamps). */
 	private const SYNCED_COLUMNS = array(
 		'order_id',
+		'product_id',
+		'link_id',
+		'customer_id',
+		'customer_name',
+		'customer_email',
 		'subscription_id',
 		'subscription_payment_number',
 		'amount',
@@ -89,6 +101,11 @@ final class PaymentsTable {
 		$sql = "CREATE TABLE {$table} (
   payment_id varchar(64) NOT NULL,
   order_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  product_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  link_id varchar(64) NOT NULL DEFAULT '',
+  customer_id varchar(64) NOT NULL DEFAULT '',
+  customer_name varchar(190) NOT NULL DEFAULT '',
+  customer_email varchar(190) NOT NULL DEFAULT '',
   subscription_id varchar(64) NOT NULL DEFAULT '',
   subscription_payment_number int DEFAULT NULL,
   amount decimal(12,2) NOT NULL DEFAULT 0,
@@ -106,6 +123,8 @@ final class PaymentsTable {
   updated_at datetime NULL DEFAULT NULL,
   PRIMARY KEY  (payment_id),
   KEY order_id (order_id),
+  KEY product_id (product_id),
+  KEY link_id (link_id),
   KEY subscription_id (subscription_id),
   KEY status_charge_date (status,charge_date)
 ) {$charset};";
@@ -114,24 +133,25 @@ final class PaymentsTable {
 	}
 
 	/**
-	 * Insert or refresh one payment row, linked to the order it settles.
+	 * Insert or refresh one payment row.
 	 *
 	 * A single `INSERT … ON DUPLICATE KEY UPDATE`, so two concurrent webhook
 	 * deliveries for the same payment cannot race into a duplicate-key failure.
-	 * `created_at` is only set on insert.
+	 * `created_at` is only set on insert; {@see STICKY_COLUMNS} keep their stored
+	 * value when the incoming one is empty.
 	 *
 	 * @param array<string, mixed> $row      Typically {@see row_from_resource()} output.
-	 * @param int                  $order_id WooCommerce order the payment was projected onto.
+	 * @param int                  $order_id WooCommerce order the payment was projected onto, 0 when none.
 	 */
-	public static function upsert( array $row, int $order_id ): void {
+	public static function upsert( array $row, int $order_id = 0 ): void {
 		global $wpdb;
 
 		$id = (string) ( $row['payment_id'] ?? '' );
-		if ( '' === $id || $order_id <= 0 ) {
+		if ( '' === $id ) {
 			return;
 		}
 
-		$row['order_id'] = $order_id;
+		$row['order_id'] = max( 0, $order_id );
 		$now             = gmdate( 'Y-m-d H:i:s' );
 
 		$columns      = array( 'payment_id' );
@@ -157,6 +177,11 @@ final class PaymentsTable {
 
 		$updates = array();
 		foreach ( array_merge( self::SYNCED_COLUMNS, array( 'updated_at' ) ) as $col ) {
+			if ( in_array( $col, self::STICKY_COLUMNS, true ) ) {
+				$empty     = '%d' === self::placeholder( $col ) ? '0' : "''";
+				$updates[] = "{$col} = IF(VALUES({$col}) = {$empty}, {$col}, VALUES({$col}))";
+				continue;
+			}
 			$updates[] = "{$col} = VALUES({$col})";
 		}
 
@@ -181,10 +206,16 @@ final class PaymentsTable {
 	 * @return array<string, mixed>
 	 */
 	public static function row_from_resource( Payment $payment ): array {
-		$number = $payment->subscription_payment_number ?? null;
+		$number   = $payment->subscription_payment_number ?? null;
+		$customer = $payment->customer ?? null;
 
 		return array(
 			'payment_id'                   => isset( $payment->id ) ? (string) $payment->id : '',
+			'product_id'                   => self::metadata_int( $payment->metadata ?? null, 'product_id' ),
+			'link_id'                      => isset( $payment->link_id ) && is_string( $payment->link_id ) ? $payment->link_id : '',
+			'customer_id'                  => self::prop( $customer, 'id' ),
+			'customer_name'                => self::prop( $customer, 'name' ),
+			'customer_email'               => self::prop( $customer, 'email' ),
 			'subscription_id'              => isset( $payment->subscription ) && is_string( $payment->subscription ) ? $payment->subscription : '',
 			'subscription_payment_number'  => is_numeric( $number ) ? (int) $number : null,
 			'amount'                       => isset( $payment->amount ) ? (float) $payment->amount : 0.0,
@@ -202,18 +233,31 @@ final class PaymentsTable {
 	}
 
 	/**
-	 * Number of mirror rows on the current site, optionally filtered.
-	 *
-	 * @param string $status Exact status filter, or '' for all.
-	 * @param string $search Payment id, subscription id or order id, or '' for none.
+	 * The order a payment is already linked to in the mirror, 0 when none (or no row).
 	 */
-	public static function count_rows( string $status = '', string $search = '' ): int {
+	public static function order_id_for( string $payment_id ): int {
 		global $wpdb;
 		$table = self::table_name();
 
-		list( $where, $params ) = self::where( $status, $search );
+		return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT order_id FROM {$table} WHERE payment_id = %s", $payment_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
+
+	/**
+	 * Number of mirror rows on the current site, optionally filtered.
+	 *
+	 * @param string $status        Exact status filter, or '' for all.
+	 * @param string $search        Payment id, subscription id or order id, or '' for none.
+	 * @param bool   $without_order Only payments not linked to any order.
+	 */
+	public static function count_rows( string $status = '', string $search = '', bool $without_order = false ): int {
+		global $wpdb;
+		$table = self::table_name();
+
+		list( $where, $params ) = self::where( $status, $search, $without_order );
 		if ( array() === $params ) {
-			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}{$where}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where holds only fixed conditions.
 		}
 
 		return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -234,6 +278,7 @@ final class PaymentsTable {
 	 * @param string $search   Payment id, subscription id or order id, or '' for none.
 	 * @param string $orderby  A whitelisted column (see $allowed); defaults to charge_date.
 	 * @param string $order    ASC|DESC.
+	 * @param bool   $without_order Only payments not linked to any order.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function paged_rows(
@@ -242,7 +287,8 @@ final class PaymentsTable {
 		string $status = '',
 		string $search = '',
 		string $orderby = 'charge_date',
-		string $order = 'DESC'
+		string $order = 'DESC',
+		bool $without_order = false
 	): array {
 		global $wpdb;
 		$table    = self::table_name();
@@ -268,7 +314,7 @@ final class PaymentsTable {
 		}
 		$order = ( 'ASC' === strtoupper( $order ) ) ? 'ASC' : 'DESC';
 
-		list( $where, $params ) = self::where( $status, $search );
+		list( $where, $params ) = self::where( $status, $search, $without_order );
 		$params[]               = $per_page;
 		$params[]               = $offset;
 
@@ -309,9 +355,13 @@ final class PaymentsTable {
 	 *
 	 * @return array{0:string, 1:array<int,mixed>}
 	 */
-	private static function where( string $status, string $search ): array {
+	private static function where( string $status, string $search, bool $without_order = false ): array {
 		$conditions = array();
 		$params     = array();
+
+		if ( $without_order ) {
+			$conditions[] = 'order_id = 0';
+		}
 
 		if ( '' !== $status ) {
 			$conditions[] = 'status = %s';
@@ -355,6 +405,7 @@ final class PaymentsTable {
 			case 'amount_refunded':
 				return round( (float) $value, 2 );
 			case 'order_id':
+			case 'product_id':
 			case 'livemode':
 				return (int) $value;
 			default:
@@ -368,12 +419,37 @@ final class PaymentsTable {
 			case 'amount_refunded':
 				return '%f';
 			case 'order_id':
+			case 'product_id':
 			case 'livemode':
 			case 'subscription_payment_number':
 				return '%d';
 			default:
 				return '%s';
 		}
+	}
+
+	/**
+	 * Integer value of a metadata key (DebiObject or array), 0 when absent.
+	 *
+	 * @param mixed $metadata
+	 */
+	public static function metadata_int( $metadata, string $key ): int {
+		if ( is_object( $metadata ) && isset( $metadata->$key ) && is_scalar( $metadata->$key ) ) {
+			return max( 0, (int) $metadata->$key );
+		}
+		if ( is_array( $metadata ) && isset( $metadata[ $key ] ) && is_scalar( $metadata[ $key ] ) ) {
+			return max( 0, (int) $metadata[ $key ] );
+		}
+		return 0;
+	}
+
+	/**
+	 * Scalar property of an expanded Debi sub-object (e.g. the customer), '' when absent.
+	 *
+	 * @param mixed $obj
+	 */
+	public static function prop( $obj, string $key ): string {
+		return is_object( $obj ) && isset( $obj->$key ) && is_scalar( $obj->$key ) ? (string) $obj->$key : '';
 	}
 
 	/**

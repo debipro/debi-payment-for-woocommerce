@@ -39,6 +39,7 @@
         <exclude-pattern>includes/Projection/*</exclude-pattern>
         <exclude-pattern>includes/Subscription/*</exclude-pattern>
         <exclude-pattern>includes/Payment/*</exclude-pattern>
+        <exclude-pattern>includes/Mandate/*</exclude-pattern>
         <exclude-pattern>includes/Admin/*</exclude-pattern>
         <exclude-pattern>includes/Cli/*</exclude-pattern>
     </rule>

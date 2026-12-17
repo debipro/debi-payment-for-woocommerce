@@ -39,6 +39,8 @@ final class WebhookInstaller {
 	 * `mandate.created` lets the handler materialize the $0 adhesion order for a
 	 * mandate born from a hosted link (the embedded checkout already creates it
 	 * synchronously; the webhook dedupes against that same order by mandate id).
+	 * `mandate.revoked` / `mandate.restored` keep the local mandates mirror's status
+	 * current.
 	 */
 	public const EVENTS = array(
 		'payment.created',
@@ -59,6 +61,8 @@ final class WebhookInstaller {
 		'subscription.cancelled',
 		'subscription.finished',
 		'mandate.created',
+		'mandate.revoked',
+		'mandate.restored',
 	);
 
 	/**

@@ -1,0 +1,100 @@
+<?php
+/**
+ * @package Debi_Payment_For_WooCommerce
+ * @license GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace DebiPro\Admin;
+
+/**
+ * WooCommerce submenu page listing this store's Debi mandates (adhesions).
+ *
+ * Read-only: it shows the local mandates mirror and never calls Debi. Filter by
+ * status or by "without order", search by mandate / customer id, email or order id.
+ *
+ * Registered on every request (the hooks only fire in wp-admin); the list table
+ * class — which pulls in WP_List_Table — is loaded lazily, only when used.
+ */
+final class MandatesPage {
+
+	public const SLUG = 'debipro-mandates';
+
+	private const CAPABILITY = 'manage_woocommerce';
+
+	/** The admin page hook / screen id, captured at registration. */
+	private static string $hook = '';
+
+	public static function init(): void {
+		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 20 );
+	}
+
+	public static function register_menu(): void {
+		$hook = add_submenu_page(
+			'woocommerce',
+			__( 'Debi Mandates', 'debi-payment-for-woocommerce' ),
+			__( 'Debi Mandates', 'debi-payment-for-woocommerce' ),
+			self::CAPABILITY,
+			self::SLUG,
+			array( __CLASS__, 'render' )
+		);
+
+		if ( $hook ) {
+			self::$hook = $hook;
+			add_action( 'load-' . $hook, array( __CLASS__, 'on_load' ) );
+		}
+	}
+
+	/**
+	 * On page load: register the column set for Screen Options and its
+	 * default-hidden subset.
+	 */
+	public static function on_load(): void {
+		add_filter( 'manage_' . self::$hook . '_columns', array( __CLASS__, 'register_screen_columns' ) );
+		add_filter( 'default_hidden_columns', array( __CLASS__, 'filter_default_hidden_columns' ), 10, 2 );
+	}
+
+	/**
+	 * @param array<string,string> $columns
+	 * @return array<string,string>
+	 */
+	public static function register_screen_columns( $columns ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- filter signature; the full set is returned regardless of input.
+		return MandatesListTable::columns();
+	}
+
+	/**
+	 * @param array<int,string> $hidden
+	 * @param \WP_Screen        $screen
+	 * @return array<int,string>
+	 */
+	public static function filter_default_hidden_columns( $hidden, $screen ): array {
+		if ( is_object( $screen ) && isset( $screen->id ) && self::$hook === $screen->id ) {
+			$hidden = array_merge( (array) $hidden, MandatesListTable::default_hidden() );
+		}
+		return (array) $hidden;
+	}
+
+	public static function render(): void {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'debi-payment-for-woocommerce' ) );
+		}
+
+		$table = new MandatesListTable();
+		$table->prepare_items();
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Debi Mandates', 'debi-payment-for-woocommerce' ); ?></h1>
+			<p class="description">
+				<?php esc_html_e( 'This store\'s Debi mandates (adhesions), one row per mandate, including those without a $0 adhesion order. Read-only; kept current by webhooks and "wp debipro sync-mirror mandates".', 'debi-payment-for-woocommerce' ); ?>
+			</p>
+			<?php $table->views(); ?>
+			<form method="get">
+				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
+				<?php $table->search_box( __( 'Search mandates', 'debi-payment-for-woocommerce' ), 'debipro-mandates' ); ?>
+				<?php $table->display(); ?>
+			</form>
+		</div>
+		<?php
+	}
+}

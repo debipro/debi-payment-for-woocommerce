@@ -10,6 +10,7 @@ namespace DebiPro\Webhook;
 
 use Debi\DebiClient;
 use DebiPro\Infrastructure\DebiClientFactory;
+use DebiPro\Mandate\MandatesTable;
 use DebiPro\Payment\PaymentsTable;
 use DebiPro\Projection\OrderMeta;
 use DebiPro\Projection\OrderProjector;
@@ -245,8 +246,14 @@ final class OrderSync {
 			);
 		}
 
-		// 5. No product to attribute and no matching order: ignore. There is no
-		// generic catch-all product any more — a true orphan stays Debi-only.
+		// 5. No product to attribute and no matching order: no order is created (there
+		// is no generic catch-all product), but the charge is kept in the payments
+		// mirror with no order so it can be found and attributed later.
+		try {
+			PaymentsTable::upsert( PaymentsTable::row_from_resource( $snapshot['payment'] ) );
+		} catch ( \Throwable $e ) {
+			self::log( 'Payments table upsert failed: ' . $e->getMessage() );
+		}
 		self::log( sprintf( 'Debi payment %s has no product metadata and no matching order; ignoring.', $payment_id ) );
 		return 'orphan_ignored';
 	}
@@ -508,28 +515,20 @@ final class OrderSync {
 	}
 
 	/**
-	 * Create the $0 adhesion order for a newly created mandate, idempotently.
+	 * Refresh the mandates mirror on any `mandate.*` event and, on `mandate.created`,
+	 * create the $0 adhesion order idempotently.
 	 *
-	 * Only `mandate.created` materializes an order; other mandate events are no-ops
-	 * here. Dedupes against the order the embedded checkout (or a prior delivery)
-	 * already stamped with this mandate id, so each mandate yields exactly one order.
-	 * The product is read from the mandate metadata, which Debi propagates from the
-	 * link a hosted mandate was born from.
+	 * Dedupes against the order the embedded checkout (or a prior delivery) already
+	 * stamped with this mandate id, so each mandate yields exactly one order. The
+	 * product is read from the mandate metadata, which Debi propagates from the link a
+	 * hosted mandate was born from. A mandate with no product gets no order but stays in
+	 * the mirror with no order, so it can be found and attributed later.
 	 *
 	 * @return string Result code.
 	 */
 	private static function handle_mandate_event( string $type, string $mandate_id ): string {
-		if ( 'mandate.created' !== $type ) {
-			return 'ignored';
-		}
 		if ( '' === $mandate_id ) {
 			return 'missing_mandate_id';
-		}
-
-		// Idempotency: the embedded checkout stamps MANDATE_ID synchronously, and a
-		// webhook redelivery would otherwise create a duplicate order.
-		if ( OrderLocator::find_by_mandate_id( $mandate_id ) ) {
-			return 'duplicate';
 		}
 
 		try {
@@ -546,20 +545,52 @@ final class OrderSync {
 		}
 
 		if ( BlogOwnership::is_foreign( BlogOwnership::stamped_blog_id( $mandate->metadata ?? null ), BlogOwnership::current_blog_id() ) ) {
+			self::sync_mandate_table( $mandate, null );
 			return 'other_blog';
+		}
+
+		$order = OrderLocator::find_by_mandate_id( $mandate_id );
+		if ( 'mandate.created' !== $type || $order ) {
+			self::sync_mandate_table( $mandate, $order );
+			return $order && 'mandate.created' === $type ? 'duplicate' : 'mandate_synced';
 		}
 
 		$product_id = self::md_int( $mandate->metadata ?? null, 'product_id' );
 		if ( $product_id <= 0 ) {
+			self::sync_mandate_table( $mandate, null );
 			self::log( sprintf( 'Debi mandate %s has no product metadata; ignoring.', $mandate_id ) );
 			return 'orphan_ignored';
 		}
 
-		if ( ! MandateOrderFactory::create_from_mandate( $mandate, $product_id ) ) {
+		$created = MandateOrderFactory::create_from_mandate( $mandate, $product_id );
+		if ( ! $created ) {
+			self::sync_mandate_table( $mandate, null );
 			return 'mandate_order_failed';
 		}
 
+		self::sync_mandate_table( $mandate, $created );
 		return 'mandate_order_created';
+	}
+
+	/**
+	 * Best-effort upsert of the mandates mirror. Never fails the webhook. A mandate
+	 * stamped for another site of a shared Debi account leaves this site's mirror.
+	 *
+	 * @param \WC_Order|null $order The mandate's $0 adhesion order, when there is one.
+	 */
+	private static function sync_mandate_table( \Debi\Resource\Mandate $mandate, $order ): void {
+		try {
+			if ( BlogOwnership::is_foreign( BlogOwnership::stamped_blog_id( $mandate->metadata ?? null ), BlogOwnership::current_blog_id() ) ) {
+				MandatesTable::delete( (string) ( $mandate->id ?? '' ) );
+				return;
+			}
+			MandatesTable::upsert(
+				MandatesTable::row_from_resource( $mandate ),
+				$order instanceof \WC_Order ? (int) $order->get_id() : 0
+			);
+		} catch ( \Throwable $e ) {
+			self::log( 'Mandates table upsert failed: ' . $e->getMessage() );
+		}
 	}
 
 	/**
