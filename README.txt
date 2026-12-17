@@ -3,7 +3,7 @@ Contributors: systemdebi
 Tags: payment, gateway, debit, installments, subscriptions
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.7.1
+Stable tag: 1.8.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -118,6 +118,9 @@ Yes! The plugin is fully translatable. Translation files can be created using th
 
 == Changelog ==
 
+= 1.8.0 =
+* Admin: new read-only "Debi Payments" screen under WooCommerce, listing the local payments mirror with status filters, search by payment, subscription or order id, sortable dates and Screen Options column toggles
+
 = 1.7.1 =
 * Release hygiene: declare "Tested up to" only in the readme (WordPress Plugin Check), exclude agent/docs markdown from the distributable ZIP, and allow unit-test stubs of \$wpdb under PHPCS
 * Bundled Debi PHP SDK 0.2.1 and the rest of the 1.7.0 surface below
@@ -189,6 +192,9 @@ Yes! The plugin is fully translatable. Translation files can be created using th
 * Sandbox mode support
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Adds a read-only Debi Payments screen under WooCommerce. No configuration changes required.
 
 = 1.7.1 =
 Same as 1.7.0 with Plugin Check / packaging fixes so wordpress.org can publish. Recommended for all users.
