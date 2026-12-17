@@ -48,7 +48,7 @@ final class PaymentsListTable extends \WP_List_Table {
 		return array(
 			'payment_id'                   => __( 'Payment', 'debi-payment-for-woocommerce' ),
 			'order'                        => __( 'Order', 'debi-payment-for-woocommerce' ),
-			'subscription_payment_number'  => __( 'Installment', 'debi-payment-for-woocommerce' ),
+			'subscription_payment_number'  => _x( 'Installment', 'payment column', 'debi-payment-for-woocommerce' ),
 			'amount'                       => __( 'Amount', 'debi-payment-for-woocommerce' ),
 			'status'                       => __( 'Status', 'debi-payment-for-woocommerce' ),
 			'charge_date'                  => __( 'Due', 'debi-payment-for-woocommerce' ),
@@ -115,7 +115,7 @@ final class PaymentsListTable extends \WP_List_Table {
 			'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
 			esc_url( $base ),
 			'' === $current ? ' class="current"' : '',
-			esc_html__( 'All', 'debi-payment-for-woocommerce' ),
+			esc_html_x( 'All', 'payments filter', 'debi-payment-for-woocommerce' ),
 			(int) array_sum( $counts )
 		);
 
@@ -292,7 +292,7 @@ final class PaymentsListTable extends \WP_List_Table {
 	public function column_livemode( array $item ): string {
 		return ! empty( $item['livemode'] )
 			? esc_html__( 'Live', 'debi-payment-for-woocommerce' )
-			: '<span class="description">' . esc_html__( 'Test', 'debi-payment-for-woocommerce' ) . '</span>';
+			: '<span class="description">' . esc_html_x( 'Test', 'payment mode', 'debi-payment-for-woocommerce' ) . '</span>';
 	}
 
 	/**
@@ -346,9 +346,20 @@ final class PaymentsListTable extends \WP_List_Table {
 		return isset( $_REQUEST['s'] ) ? sanitize_text_field( (string) wp_unslash( $_REQUEST['s'] ) ) : '';
 	}
 
-	/** Debi status machine value as a label: `will_retry` → "Will retry". */
+	/** Translated label for a Debi payment status; unknown values are humanized (`foo_bar` → "Foo bar"). */
 	private static function status_label( string $status ): string {
-		return ucfirst( str_replace( '_', ' ', $status ) );
+		$labels = array(
+			'pending'            => _x( 'Pending', 'payment status', 'debi-payment-for-woocommerce' ),
+			'submitted'          => _x( 'Submitted', 'payment status', 'debi-payment-for-woocommerce' ),
+			'approved'           => _x( 'Approved', 'payment status', 'debi-payment-for-woocommerce' ),
+			'rejected'           => _x( 'Rejected', 'payment status', 'debi-payment-for-woocommerce' ),
+			'will_retry'         => _x( 'Will retry', 'payment status', 'debi-payment-for-woocommerce' ),
+			'failed'             => _x( 'Failed', 'payment status', 'debi-payment-for-woocommerce' ),
+			'cancelled'          => _x( 'Cancelled', 'payment status', 'debi-payment-for-woocommerce' ),
+			'refunded'           => _x( 'Refunded', 'payment status', 'debi-payment-for-woocommerce' ),
+			'partially_refunded' => _x( 'Partially refunded', 'payment status', 'debi-payment-for-woocommerce' ),
+		);
+		return $labels[ $status ] ?? ucfirst( str_replace( '_', ' ', $status ) );
 	}
 
 	private static function money( float $amount ): string {

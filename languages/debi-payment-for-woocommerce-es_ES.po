@@ -1,16 +1,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Debi Payment for WooCommerce 1.4.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/debi-payment-for-"
-"woocommerce\n"
-"POT-Creation-Date: 2026-10-26T04:45:52+00:00\n"
-"PO-Revision-Date: 2026-06-16 10:11-0300\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/debi-payment-for-woocommerce\n"
 "Last-Translator: DEBI <support@debi.pro>\n"
 "Language-Team: Spanish (Spain) <support@debi.pro>\n"
-"Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-26T04:45:52+00:00\n"
+"PO-Revision-Date: 2026-06-16 10:11-0300\n"
+"Language: es_ES\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
@@ -25,9 +24,7 @@ msgstr "https://github.com/debipro/debi-payment-for-woocommerce"
 
 #. Description of the plugin
 #: debi-payment-for-woocommerce.php
-msgid ""
-"Official Debi payment gateway integration for WooCommerce. Accept credit "
-"cards with installments and automatic debit payments."
+msgid "Official Debi payment gateway integration for WooCommerce. Accept credit cards with installments and automatic debit payments."
 msgstr "Integración oficial de la pasarela de pagos Debi para WooCommerce. Acepte tarjetas de crédito en cuotas y pagos por débito automático."
 
 #. Author of the plugin
@@ -40,7 +37,8 @@ msgstr "DEBI"
 msgid "https://github.com/debipro"
 msgstr "https://github.com/debipro"
 
-#: class-debipro-payment-gateway.php:39 class-debipro-payment-gateway.php:40
+#: class-debipro-payment-gateway.php:39
+#: class-debipro-payment-gateway.php:40
 msgid "Debi Payment"
 msgstr "Pago Debi"
 
@@ -50,20 +48,18 @@ msgstr "El modo sandbox está activado; no se realizan cargos reales."
 
 #: class-debipro-payment-gateway.php:181
 msgid "The card form could not be loaded. Please refresh and try again."
-msgstr ""
-"El formulario de tarjeta no se pudo cargar. Por favor recargue la página e "
-"intente nuevamente."
+msgstr "El formulario de tarjeta no se pudo cargar. Por favor recargue la página e intente nuevamente."
 
 #: class-debipro-payment-gateway.php:182
 msgid "The card could not be validated. Check the details and try again."
-msgstr ""
-"La tarjeta no pudo ser validada. Verifique los datos e intente nuevamente."
+msgstr "La tarjeta no pudo ser validada. Verifique los datos e intente nuevamente."
 
-#: class-debipro-payment-gateway.php:183 class-debipro-payment-gateway.php:1162
-#: class-debipro-payment-gateway.php:1260
-#: class-debipro-payment-gateway.php:1419
-msgid ""
-"The payment service is temporarily busy. Please wait a moment and try again."
+#: class-debipro-payment-gateway.php:183
+#: class-debipro-payment-gateway.php:1183
+#: class-debipro-payment-gateway.php:1272
+#: class-debipro-payment-gateway.php:1380
+#: class-debipro-payment-gateway.php:1536
+msgid "The payment service is temporarily busy. Please wait a moment and try again."
 msgstr "El servicio de pagos está temporalmente ocupado. Espere un momento e intente nuevamente."
 
 #: class-debipro-payment-gateway.php:184
@@ -91,27 +87,30 @@ msgid "Please select the number of installments."
 msgstr "Por favor seleccione la cantidad de cuotas."
 
 #: class-debipro-payment-gateway.php:190
-msgid ""
-"To enable this payment method, complete the linking process in the plugin "
-"settings."
+msgid "To enable this payment method, complete the linking process in the plugin settings."
 msgstr "Para habilitar este método de pago, complete el proceso de vinculación en la configuración del plugin."
 
-#: class-debipro-payment-gateway.php:191 class-debipro-payment-gateway.php:1589
+#: class-debipro-payment-gateway.php:191
+#: class-debipro-payment-gateway.php:1706
 msgid "You will be redirected to Debi to complete your payment securely."
 msgstr "Será redirigido a Debi para completar su pago de forma segura."
 
 #: class-debipro-payment-gateway.php:192
-#: includes/Admin/SubscriptionsListTable.php:50
+#: includes/Admin/PaymentsListTable.php:52
+#: includes/Admin/SubscriptionsListTable.php:53
 #: includes/class-debipro-product-meta.php:199
 msgid "Amount"
 msgstr "Monto"
 
-#: class-debipro-payment-gateway.php:193 class-debipro-payment-gateway.php:1602
+#: class-debipro-payment-gateway.php:193
+#: class-debipro-payment-gateway.php:1719
 msgid "Monthly amount"
 msgstr "Monto mensual"
 
-#: class-debipro-payment-gateway.php:194 class-debipro-payment-gateway.php:1121
-#: class-debipro-payment-gateway.php:1374
+#: class-debipro-payment-gateway.php:194
+#: class-debipro-payment-gateway.php:1150
+#: class-debipro-payment-gateway.php:1348
+#: class-debipro-payment-gateway.php:1488
 msgid "Please enter a valid amount."
 msgstr "Por favor ingrese un monto válido."
 
@@ -140,27 +139,16 @@ msgid "Secret key"
 msgstr "Clave secreta"
 
 #: class-debipro-payment-gateway.php:363
-msgid ""
-"Use sk_test_… for sandbox or sk_live_… for production — the environment is "
-"inferred from the prefix. Used server-side only; never exposed to the "
-"browser."
-msgstr ""
-"Use sk_test_… para sandbox o sk_live_… para producción — el entorno se "
-"infiere del prefijo. Solo se usa en el servidor; nunca se expone al "
-"navegador."
+msgid "Use sk_test_… for sandbox or sk_live_… for production — the environment is inferred from the prefix. Used server-side only; never exposed to the browser."
+msgstr "Use sk_test_… para sandbox o sk_live_… para producción — el entorno se infiere del prefijo. Solo se usa en el servidor; nunca se expone al navegador."
 
 #: class-debipro-payment-gateway.php:366
 msgid "Publishable key"
 msgstr "Clave publicable"
 
 #: class-debipro-payment-gateway.php:369
-msgid ""
-"Safe to expose in the browser; the checkout card element uses it "
-"(pk_test_… / pk_live_…). Must match the secret key environment."
-msgstr ""
-"Seguro para exponer en el navegador; el elemento de tarjeta en el checkout "
-"lo utiliza (pk_test_… / pk_live_…). Debe coincidir con el entorno de la "
-"clave secreta."
+msgid "Safe to expose in the browser; the checkout card element uses it (pk_test_… / pk_live_…). Must match the secret key environment."
+msgstr "Seguro para exponer en el navegador; el elemento de tarjeta en el checkout lo utiliza (pk_test_… / pk_live_…). Debe coincidir con el entorno de la clave secreta."
 
 #: class-debipro-payment-gateway.php:372
 msgid "Webhook URL"
@@ -171,22 +159,15 @@ msgid "Webhook signing secret"
 msgstr "Secreto de firma del Webhook"
 
 #: class-debipro-payment-gateway.php:379
-msgid ""
-"Paste the endpoint signing secret from your Debi developers dashboard. Used "
-"to verify that incoming webhook events were sent by Debi."
-msgstr ""
-"Pegue el secreto de firma del endpoint desde el panel de desarrolladores de "
-"Debi. Se usa para verificar que los eventos de webhook entrantes fueron "
-"enviados por Debi."
+msgid "Paste the endpoint signing secret from your Debi developers dashboard. Used to verify that incoming webhook events were sent by Debi."
+msgstr "Pegue el secreto de firma del endpoint desde el panel de desarrolladores de Debi. Se usa para verificar que los eventos de webhook entrantes fueron enviados por Debi."
 
 #: class-debipro-payment-gateway.php:382
 msgid "Product default values"
 msgstr "Valores predeterminados del producto"
 
 #: class-debipro-payment-gateway.php:384
-msgid ""
-"These apply when the product does not have its own configuration in the Debi "
-"tab."
+msgid "These apply when the product does not have its own configuration in the Debi tab."
 msgstr "Se aplican cuando el producto no tiene su propia configuración en la pestaña Debi."
 
 #: class-debipro-payment-gateway.php:387
@@ -199,9 +180,7 @@ msgid "Default checkout mode"
 msgstr "Modo de checkout predeterminado"
 
 #: class-debipro-payment-gateway.php:397
-msgid ""
-"Embedded: the card is captured on this site. Redirect: the customer is sent "
-"to Debi's hosted checkout. Products can override this."
+msgid "Embedded: the card is captured on this site. Redirect: the customer is sent to Debi's hosted checkout. Products can override this."
 msgstr "Integrado: la tarjeta se captura en este sitio. Redirección: se envía al cliente al checkout alojado por Debi. Los productos pueden sobrescribir esta opción."
 
 #: class-debipro-payment-gateway.php:399
@@ -226,9 +205,7 @@ msgstr "Cuotas fijas"
 
 #: class-debipro-payment-gateway.php:413
 #: includes/class-debipro-product-meta.php:233
-msgid ""
-"Fixed number of installments. Mutually exclusive with \"Maximum "
-"installments\"."
+msgid "Fixed number of installments. Mutually exclusive with \"Maximum installments\"."
 msgstr "Cantidad fija de cuotas. Excluyente con «Cuotas máximas»."
 
 #: class-debipro-payment-gateway.php:418
@@ -237,9 +214,7 @@ msgid "Maximum installments"
 msgstr "Cuotas máximas"
 
 #: class-debipro-payment-gateway.php:421
-msgid ""
-"The customer chooses between 1 and this value. Mutually exclusive with "
-"\"Fixed installments\"."
+msgid "The customer chooses between 1 and this value. Mutually exclusive with \"Fixed installments\"."
 msgstr "El cliente elige entre 1 y este valor. Excluyente con «Cuotas fijas»."
 
 #: class-debipro-payment-gateway.php:426
@@ -252,24 +227,17 @@ msgid "Test / Setup automatically"
 msgstr "Probar / Configurar automáticamente"
 
 #: class-debipro-payment-gateway.php:477
-msgid ""
-"Uses your secret key to create the endpoint at Debi (payment.created, "
-"payment.updated, payment.retrying, payment.cancelled) if it does not exist "
-"yet, updates its events if stale, and fills in the signing secret below. "
-"Save changes to persist it."
+msgid "Uses your secret key to create the endpoint at Debi (payment.created, payment.updated, payment.retrying, payment.cancelled) if it does not exist yet, updates its events if stale, and fills in the signing secret below. Save changes to persist it."
 msgstr "Usa su clave secreta para crear el endpoint en Debi (payment.created, payment.updated, payment.retrying, payment.cancelled) si aún no existe, actualiza sus eventos si están desactualizados y completa el secreto de firma más abajo. Guarde los cambios para conservarlo."
 
 #. translators: 1: production dashboard link, 2: testing dashboard link.
 #: class-debipro-payment-gateway.php:484
 #, php-format
-msgid ""
-"This site is not publicly reachable, so automatic setup is disabled. Add "
-"this URL as a webhook endpoint (events: payment.created, payment.updated, "
-"payment.retrying, payment.cancelled) in your Debi dashboard — Production: "
-"%1$s · Testing: %2$s — then paste its signing secret below."
+msgid "This site is not publicly reachable, so automatic setup is disabled. Add this URL as a webhook endpoint (events: payment.created, payment.updated, payment.retrying, payment.cancelled) in your Debi dashboard — Production: %1$s · Testing: %2$s — then paste its signing secret below."
 msgstr "Este sitio no es accesible públicamente, por lo que la configuración automática está deshabilitada. Agregue esta URL como endpoint de webhook (eventos: payment.created, payment.updated, payment.retrying, payment.cancelled) en su panel de Debi — Producción: %1$s · Pruebas: %2$s — y luego pegue su secreto de firma más abajo."
 
-#: class-debipro-payment-gateway.php:540 class-debipro-payment-gateway.php:808
+#: class-debipro-payment-gateway.php:540
+#: class-debipro-payment-gateway.php:808
 msgid "You are not allowed to do this."
 msgstr "No tiene permiso para realizar esta acción."
 
@@ -283,20 +251,15 @@ msgstr "Ingrese primero una clave secreta válida (sk_test_… o sk_live_…)."
 
 #: class-debipro-payment-gateway.php:558
 msgid "Debi rejected the request. Check the secret key and try again."
-msgstr ""
-"Debi rechazó la solicitud. Verifique la clave secreta e intente nuevamente."
+msgstr "Debi rechazó la solicitud. Verifique la clave secreta e intente nuevamente."
 
 #: class-debipro-payment-gateway.php:560
 msgid "The webhook could not be set up. Please try again."
 msgstr "No se pudo configurar el webhook. Por favor intente nuevamente."
 
 #: class-debipro-payment-gateway.php:564
-msgid ""
-"The endpoint exists but its signing secret was not returned. Copy it from "
-"the Debi dashboard."
-msgstr ""
-"El endpoint ya existe pero no se devolvió su secreto de firma. Cópielo desde "
-"el panel de Debi."
+msgid "The endpoint exists but its signing secret was not returned. Copy it from the Debi dashboard."
+msgstr "El endpoint ya existe pero no se devolvió su secreto de firma. Cópielo desde el panel de Debi."
 
 #: class-debipro-payment-gateway.php:571
 msgid "Existing webhook found; signing secret saved."
@@ -310,12 +273,12 @@ msgstr "Webhook creado y secreto de firma guardado."
 msgid "Existing webhook updated with payment events; signing secret saved."
 msgstr "Se actualizó el webhook existente con los eventos de pago; se guardó el secreto de firma."
 
-#: class-debipro-payment-gateway.php:682 class-debipro-payment-gateway.php:978
+#: class-debipro-payment-gateway.php:682
+#: class-debipro-payment-gateway.php:978
 msgid "Not configured"
 msgstr "No configurado"
 
 #: class-debipro-payment-gateway.php:684
-#: includes/Admin/SubscriptionsListTable.php:415
 msgid "Test"
 msgstr "Probar"
 
@@ -329,21 +292,22 @@ msgstr "Clave secreta guardada:"
 msgid "Find your keys — Production: %1$s · Testing: %2$s"
 msgstr "Encuentre sus claves — Producción: %1$s · Pruebas: %2$s"
 
-#: class-debipro-payment-gateway.php:776 class-debipro-payment-gateway.php:1017
-msgid ""
-"When the default product type is Installment, set either \"Fixed "
-"installments\" or \"Maximum installments\"."
+#: class-debipro-payment-gateway.php:776
+#: class-debipro-payment-gateway.php:1017
+msgid "When the default product type is Installment, set either \"Fixed installments\" or \"Maximum installments\"."
 msgstr "Cuando el tipo de producto predeterminado es Cuotas, defina «Cuotas fijas» o «Cuotas máximas»."
 
 #: class-debipro-payment-gateway.php:815
 msgid "Enter at least one key before testing."
 msgstr "Ingrese al menos una clave antes de probar."
 
-#: class-debipro-payment-gateway.php:835 class-debipro-payment-gateway.php:976
+#: class-debipro-payment-gateway.php:835
+#: class-debipro-payment-gateway.php:976
 msgid "TEST (sandbox)"
 msgstr "TEST (sandbox)"
 
-#: class-debipro-payment-gateway.php:836 class-debipro-payment-gateway.php:977
+#: class-debipro-payment-gateway.php:836
+#: class-debipro-payment-gateway.php:977
 msgid "PRODUCTION"
 msgstr "PRODUCCIÓN"
 
@@ -361,9 +325,7 @@ msgstr "No se pudo determinar el entorno de la clave desde su prefijo."
 
 #: class-debipro-payment-gateway.php:875
 msgid "Could not reach Debi to verify the key. Please try again."
-msgstr ""
-"No se pudo conectar con Debi para verificar la clave. Por favor intente "
-"nuevamente."
+msgstr "No se pudo conectar con Debi para verificar la clave. Por favor intente nuevamente."
 
 #: class-debipro-payment-gateway.php:884
 msgid "Authentication failed: Debi rejected this key."
@@ -413,93 +375,90 @@ msgstr "Configurando…"
 msgid "Enter your secret key first."
 msgstr "Ingrese su clave secreta primero."
 
-#: class-debipro-payment-gateway.php:1068
-#: class-debipro-payment-gateway.php:1071
+#: class-debipro-payment-gateway.php:1097
+#: class-debipro-payment-gateway.php:1100
 msgid "We could not start the payment. Please try again in a moment."
 msgstr "No pudimos iniciar el pago. Por favor intente nuevamente en un momento."
 
-#: class-debipro-payment-gateway.php:1087
+#: class-debipro-payment-gateway.php:1116
 msgid "Redirecting the customer to the Debi hosted checkout."
 msgstr "Redirigiendo al cliente al checkout alojado por Debi."
 
-#: class-debipro-payment-gateway.php:1165
-#: class-debipro-payment-gateway.php:1422
-msgid ""
-"The payment was declined or could not be processed. Please check your card "
-"and try again."
-msgstr ""
-"El pago fue rechazado o no pudo procesarse. Por favor verifique su tarjeta e "
-"intente nuevamente."
+#: class-debipro-payment-gateway.php:1186
+#: class-debipro-payment-gateway.php:1383
+#: class-debipro-payment-gateway.php:1539
+msgid "The payment was declined or could not be processed. Please check your card and try again."
+msgstr "El pago fue rechazado o no pudo procesarse. Por favor verifique su tarjeta e intente nuevamente."
 
-#: class-debipro-payment-gateway.php:1168
-#: class-debipro-payment-gateway.php:1425
+#: class-debipro-payment-gateway.php:1189
+#: class-debipro-payment-gateway.php:1386
+#: class-debipro-payment-gateway.php:1542
 msgid "We could not process the payment. Please try again in a moment."
-msgstr ""
-"No pudimos procesar el pago. Por favor intente nuevamente en un momento."
+msgstr "No pudimos procesar el pago. Por favor intente nuevamente en un momento."
 
-#: class-debipro-payment-gateway.php:1196
+#: class-debipro-payment-gateway.php:1217
 msgid "Debi subscription created; awaiting first charge."
 msgstr "Suscripción de Debi creada; esperando el primer cargo."
 
-#: class-debipro-payment-gateway.php:1263
+#: class-debipro-payment-gateway.php:1275
 msgid "The card could not be authorized. Please check your card and try again."
 msgstr "No se pudo autorizar la tarjeta. Por favor verifique su tarjeta e intente nuevamente."
 
-#: class-debipro-payment-gateway.php:1266
+#: class-debipro-payment-gateway.php:1278
 msgid "We could not set up the authorization. Please try again in a moment."
 msgstr "No pudimos configurar la autorización. Por favor intente nuevamente en un momento."
 
-#: class-debipro-payment-gateway.php:1298
+#: class-debipro-payment-gateway.php:1310
 msgid "Debi mandate created; $0 adhesion."
 msgstr "Mandato de Debi creado; adhesión de $0."
 
-#: class-debipro-payment-gateway.php:1317
+#: class-debipro-payment-gateway.php:1424
 msgid "Order not found."
 msgstr "Orden no encontrada."
 
-#: class-debipro-payment-gateway.php:1342
+#: class-debipro-payment-gateway.php:1449
 msgid "Please enter your card details before paying."
 msgstr "Por favor ingrese los datos de su tarjeta antes de pagar."
 
-#: class-debipro-payment-gateway.php:1360
+#: class-debipro-payment-gateway.php:1474
 msgid "Invalid number of installments selected."
 msgstr "Número de cuotas inválido."
 
 #. translators: %1$d is the installment count, %2$s is the installment amount, %3$s is the total amount
-#: class-debipro-payment-gateway.php:1505
+#: class-debipro-payment-gateway.php:1622
 #, php-format
 msgid "%1$d installment of $ %2$s ($ %3$s)"
 msgstr "%1$d cuota de $ %2$s ($ %3$s)"
 
 #. translators: %1$d is the installment count, %2$s is the installment amount, %3$s is the total amount
-#: class-debipro-payment-gateway.php:1507
+#: class-debipro-payment-gateway.php:1624
 #, php-format
 msgid "%1$d installments of $ %2$s ($ %3$s)"
 msgstr "%1$d cuotas de $ %2$s ($ %3$s)"
 
 #. translators: %1$d is the installment count, %2$s is the installment amount
-#: class-debipro-payment-gateway.php:1529
+#: class-debipro-payment-gateway.php:1646
 #, php-format
 msgid "%1$d installment of $ %2$s (no interest)"
 msgstr "%1$d cuota de $ %2$s (sin interés)"
 
 #. translators: %1$d is the installment count, %2$s is the installment amount
-#: class-debipro-payment-gateway.php:1531
+#: class-debipro-payment-gateway.php:1648
 #, php-format
 msgid "%1$d installments of $ %2$s (no interest)"
 msgstr "%1$d cuotas de $ %2$s (sin interés)"
 
-#: class-debipro-payment-gateway.php:1704
+#: class-debipro-payment-gateway.php:1821
 msgid "Could not determine product from order; order contains no valid items."
 msgstr "No se pudo determinar el producto del pedido; el pedido no contiene ítems válidos."
 
 #. translators: 1: requested installment count, 2: product maximum installments.
-#: class-debipro-payment-gateway.php:1728
+#: class-debipro-payment-gateway.php:1845
 #, php-format
 msgid "Requested installments (%1$d) exceed the product maximum (%2$d)."
 msgstr "Las cuotas solicitadas (%1$d) superan el máximo del producto (%2$d)."
 
-#: class-debipro-payment-gateway.php:1734
+#: class-debipro-payment-gateway.php:1851
 msgid "Product financing configuration is invalid."
 msgstr "La configuración de financiación del producto no es válida."
 
@@ -522,7 +481,8 @@ msgid "Debi payment projection"
 msgstr "Proyección de pagos de Debi"
 
 #: includes/Admin/OrderActions.php:84
-#: includes/Admin/SubscriptionsListTable.php:51
+#: includes/Admin/PaymentsListTable.php:53
+#: includes/Admin/SubscriptionsListTable.php:54
 msgid "Status"
 msgstr "Estado"
 
@@ -542,118 +502,125 @@ msgstr "Restante"
 msgid "Origin"
 msgstr "Origen"
 
-#: includes/Admin/SubscriptionsListTable.php:47
+#: includes/Admin/PaymentsListTable.php:57
+#: includes/Admin/SubscriptionsListTable.php:49
 #: includes/class-debipro-product-meta.php:60
 msgid "Subscription"
 msgstr "Suscripción"
 
-#: includes/Admin/SubscriptionsListTable.php:48
+#: includes/Admin/SubscriptionsListTable.php:50
 msgid "Customer"
 msgstr "Cliente"
 
-#: includes/Admin/SubscriptionsListTable.php:49
+#: includes/Admin/SubscriptionsListTable.php:51
 msgid "Product"
 msgstr "Producto"
 
-#: includes/Admin/SubscriptionsListTable.php:52
+#: includes/Admin/SubscriptionsListTable.php:55
 msgid "Schedule"
 msgstr "Cronograma"
 
-#: includes/Admin/SubscriptionsListTable.php:53
+#: includes/Admin/SubscriptionsListTable.php:56
 msgid "Payments"
 msgstr "Pagos"
 
-#: includes/Admin/SubscriptionsListTable.php:54
+#: includes/Admin/SubscriptionsListTable.php:57
 msgid "Payment method"
 msgstr "Método de pago"
 
-#: includes/Admin/SubscriptionsListTable.php:55
+#: includes/Admin/SubscriptionsListTable.php:58
 msgid "Next charge"
 msgstr "Próximo cargo"
 
-#: includes/Admin/SubscriptionsListTable.php:56
+#: includes/Admin/PaymentsListTable.php:59
+#: includes/Admin/SubscriptionsListTable.php:59
 msgid "Mode"
 msgstr "Modo"
 
-#: includes/Admin/SubscriptionsListTable.php:57
+#: includes/Admin/SubscriptionsListTable.php:60
 msgid "Start"
 msgstr "Inicio"
 
-#: includes/Admin/SubscriptionsListTable.php:58
+#: includes/Admin/PaymentsListTable.php:60
+#: includes/Admin/SubscriptionsListTable.php:61
 msgid "Debi created"
 msgstr "Creado en Debi"
 
-#: includes/Admin/SubscriptionsListTable.php:59
+#: includes/Admin/PaymentsListTable.php:61
+#: includes/Admin/SubscriptionsListTable.php:62
 msgid "Debi updated"
 msgstr "Actualizado en Debi"
 
-#: includes/Admin/SubscriptionsListTable.php:60
+#: includes/Admin/PaymentsListTable.php:62
+#: includes/Admin/SubscriptionsListTable.php:63
 msgid "Mirrored"
 msgstr "Reflejado"
 
-#: includes/Admin/SubscriptionsListTable.php:61
+#: includes/Admin/PaymentsListTable.php:63
+#: includes/Admin/SubscriptionsListTable.php:64
 msgid "Synced"
 msgstr "Sincronizado"
 
-#: includes/Admin/SubscriptionsListTable.php:113
+#: includes/Admin/SubscriptionsListTable.php:116
 msgid "All"
 msgstr "Todas"
 
-#: includes/Admin/SubscriptionsListTable.php:134
+#: includes/Admin/SubscriptionsListTable.php:137
 msgid "No Debi subscriptions on this store yet."
 msgstr "Todavía no hay suscripciones de Debi en esta tienda."
 
-#: includes/Admin/SubscriptionsListTable.php:200
+#: includes/Admin/SubscriptionsListTable.php:203
 msgid "Reconcile"
 msgstr "Reconciliar"
 
-#: includes/Admin/SubscriptionsListTable.php:223
+#: includes/Admin/SubscriptionsListTable.php:226
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: includes/Admin/SubscriptionsListTable.php:262
+#: includes/Admin/SubscriptionsListTable.php:265
 msgid "Guest"
 msgstr "Invitado"
 
 #. translators: 1: interval count, 2: interval unit (weekly/monthly/yearly).
-#: includes/Admin/SubscriptionsListTable.php:311
+#: includes/Admin/SubscriptionsListTable.php:324
 #, php-format
 msgid "Every %1$d %2$s"
 msgstr "Cada %1$d %2$s"
 
 #. translators: %d: day of week (0-6).
-#: includes/Admin/SubscriptionsListTable.php:322
+#: includes/Admin/SubscriptionsListTable.php:335
 #, php-format
 msgid "weekday %d"
 msgstr "día de semana %d"
 
 #. translators: %d: day of month.
-#: includes/Admin/SubscriptionsListTable.php:328
+#: includes/Admin/SubscriptionsListTable.php:341
 #, php-format
 msgid "day %d"
 msgstr "día %d"
 
-#: includes/Admin/SubscriptionsListTable.php:343
+#: includes/Admin/SubscriptionsListTable.php:356
 msgid "Open-ended"
 msgstr "Indefinida"
 
-#: includes/Admin/SubscriptionsListTable.php:362
+#: includes/Admin/SubscriptionsListTable.php:444
 msgid "Card"
 msgstr "Tarjeta"
 
-#. translators: 1: card network (e.g. Visa), 2: last four digits.
-#: includes/Admin/SubscriptionsListTable.php:364
+#. translators: 1: bank name, 2: last four digits.
+#: includes/Admin/SubscriptionsListTable.php:393
 #, php-format
 msgid "%1$s ending in %2$s"
 msgstr "%1$s terminada en %2$s"
 
 #. translators: %d: number of further scheduled charges.
-#: includes/Admin/SubscriptionsListTable.php:402
+#: includes/Admin/SubscriptionsListTable.php:466
 #, php-format
 msgid "+%d more"
 msgstr "+%d más"
 
-#: includes/Admin/SubscriptionsListTable.php:414
+#: includes/Admin/PaymentsListTable.php:294
+#: includes/Admin/SubscriptionsListTable.php:478
 msgid "Live"
 msgstr "Producción"
 
@@ -667,14 +634,13 @@ msgstr "Suscripciones de Debi"
 msgid "You do not have permission to do this."
 msgstr "No tiene permiso para hacer esto."
 
+#: includes/Admin/PaymentsPage.php:84
 #: includes/Admin/SubscriptionsPage.php:155
 msgid "You do not have permission to view this page."
 msgstr "No tiene permiso para ver esta página."
 
 #: includes/Admin/SubscriptionsPage.php:171
-msgid ""
-"Open-ended recurring subscriptions mirrored from Debi for this store. Read-"
-"only; kept current by webhooks and \"wp debipro reconcile-subscriptions\"."
+msgid "Open-ended recurring subscriptions mirrored from Debi for this store. Read-only; kept current by webhooks and \"wp debipro reconcile-subscriptions\"."
 msgstr "Suscripciones recurrentes indefinidas reflejadas desde Debi para esta tienda. Solo lectura; se mantienen actualizadas mediante webhooks y «wp debipro reconcile-subscriptions»."
 
 #: includes/Admin/SubscriptionsPage.php:226
@@ -684,9 +650,7 @@ msgstr "Cancelar suscripción"
 #. translators: %s: Debi subscription id.
 #: includes/Admin/SubscriptionsPage.php:232
 #, php-format
-msgid ""
-"Cancel subscription %s in Debi? This stops all future charges and cannot be "
-"undone from here."
+msgid "Cancel subscription %s in Debi? This stops all future charges and cannot be undone from here."
 msgstr "¿Cancelar la suscripción %s en Debi? Esto detiene todos los cargos futuros y no se puede deshacer desde aquí."
 
 #: includes/Admin/SubscriptionsPage.php:239
@@ -721,7 +685,8 @@ msgstr "No se pudo obtener la suscripción desde Debi. Por favor intente nuevame
 msgid "Could not cancel the subscription in Debi. Please try again."
 msgstr "No se pudo cancelar la suscripción en Debi. Por favor intente nuevamente."
 
-#: includes/class-debipro-cart.php:109 includes/class-debipro-cart.php:122
+#: includes/class-debipro-cart.php:109
+#: includes/class-debipro-cart.php:122
 msgid "Authorization only — no charge"
 msgstr "Solo autorización — sin cargo"
 
@@ -730,72 +695,46 @@ msgid "Adhesion"
 msgstr "Adhesión"
 
 #: includes/class-debipro-cart.php:140
-msgid ""
-"We only register your payment method for future debits. No payment is taken "
-"now."
+msgid "We only register your payment method for future debits. No payment is taken now."
 msgstr "Solo registramos su método de pago para débitos futuros. No se realiza ningún cobro ahora."
 
 #: includes/class-debipro-cart.php:253
-msgid ""
-"The cart already contains an installment product. You cannot add more "
-"products."
+msgid "The cart already contains an installment product. You cannot add more products."
 msgstr "El carrito ya contiene un producto en cuotas. No puede agregar más productos."
 
 #: includes/class-debipro-cart.php:257
-msgid ""
-"You cannot add an installment product together with other products. Please "
-"empty the cart first."
+msgid "You cannot add an installment product together with other products. Please empty the cart first."
 msgstr "No puede agregar un producto en cuotas junto con otros productos. Por favor vacíe el carrito primero."
 
 #: includes/class-debipro-cart.php:260
-msgid ""
-"These products cannot be purchased together. Please empty the cart first."
+msgid "These products cannot be purchased together. Please empty the cart first."
 msgstr "Estos productos no se pueden comprar juntos. Por favor vacíe el carrito primero."
 
 #: includes/class-debipro-keys.php:91
-msgid ""
-"The Secret key must start with sk_test_ or sk_live_. It looks like you "
-"pasted a publishable (pk_) key."
-msgstr ""
-"La clave secreta debe comenzar con sk_test_ o sk_live_. Parece que pegó una "
-"clave publicable (pk_)."
+msgid "The Secret key must start with sk_test_ or sk_live_. It looks like you pasted a publishable (pk_) key."
+msgstr "La clave secreta debe comenzar con sk_test_ o sk_live_. Parece que pegó una clave publicable (pk_)."
 
 #: includes/class-debipro-keys.php:94
-msgid ""
-"The Secret key environment could not be determined. Use a key starting with "
-"sk_test_ (sandbox) or sk_live_ (production)."
-msgstr ""
-"No se pudo determinar el entorno de la clave secreta. Use una clave que "
-"comience con sk_test_ (sandbox) o sk_live_ (producción)."
+msgid "The Secret key environment could not be determined. Use a key starting with sk_test_ (sandbox) or sk_live_ (production)."
+msgstr "No se pudo determinar el entorno de la clave secreta. Use una clave que comience con sk_test_ (sandbox) o sk_live_ (producción)."
 
 #: includes/class-debipro-keys.php:100
-msgid ""
-"The Publishable key must start with pk_test_ or pk_live_. Never paste your "
-"secret (sk_) key here."
-msgstr ""
-"La clave publicable debe comenzar con pk_test_ o pk_live_. Nunca pegue aquí "
-"su clave secreta (sk_)."
+msgid "The Publishable key must start with pk_test_ or pk_live_. Never paste your secret (sk_) key here."
+msgstr "La clave publicable debe comenzar con pk_test_ o pk_live_. Nunca pegue aquí su clave secreta (sk_)."
 
 #: includes/class-debipro-keys.php:103
-msgid ""
-"The Publishable key environment could not be determined. Use a key starting "
-"with pk_test_ (sandbox) or pk_live_ (production)."
-msgstr ""
-"No se pudo determinar el entorno de la clave publicable. Use una clave que "
-"comience con pk_test_ (sandbox) o pk_live_ (producción)."
+msgid "The Publishable key environment could not be determined. Use a key starting with pk_test_ (sandbox) or pk_live_ (production)."
+msgstr "No se pudo determinar el entorno de la clave publicable. Use una clave que comience con pk_test_ (sandbox) o pk_live_ (producción)."
 
 #: includes/class-debipro-keys.php:108
-msgid ""
-"The Secret and Publishable keys belong to different environments (test vs "
-"live). Use a matching pair."
-msgstr ""
-"La clave secreta y la clave publicable pertenecen a entornos distintos (test "
-"vs live). Use un par que coincida."
+msgid "The Secret and Publishable keys belong to different environments (test vs live). Use a matching pair."
+msgstr "La clave secreta y la clave publicable pertenecen a entornos distintos (test vs live). Use un par que coincida."
 
 #: includes/class-debipro-product-meta.php:44
 msgid "Debi"
 msgstr "Debi"
 
+#: includes/Admin/PaymentsListTable.php:49
 #: includes/class-debipro-product-meta.php:58
 msgid "Payment"
 msgstr "Pago"
@@ -809,10 +748,7 @@ msgid "Mandate"
 msgstr "Mandato"
 
 #: includes/class-debipro-product-meta.php:172
-msgid ""
-"The Debi session this product opens by default. Payment: a single charge "
-"(optionally split into installments). Subscription: a recurring charge. "
-"Mandate: capture a payment method for later charges."
+msgid "The Debi session this product opens by default. Payment: a single charge (optionally split into installments). Subscription: a recurring charge. Mandate: capture a payment method for later charges."
 msgstr "La sesión de Debi que abre este producto por defecto. Pago: un único cargo (opcionalmente dividido en cuotas). Suscripción: un cargo recurrente. Mandato: captura un método de pago para cargos posteriores."
 
 #: includes/class-debipro-product-meta.php:180
@@ -820,9 +756,7 @@ msgid "Checkout mode"
 msgstr "Modo de checkout"
 
 #: includes/class-debipro-product-meta.php:183
-msgid ""
-"Embedded: the card is captured on this site. Redirect: the customer is sent "
-"to Debi's hosted checkout. Empty = use the plugin default."
+msgid "Embedded: the card is captured on this site. Redirect: the customer is sent to Debi's hosted checkout. Empty = use the plugin default."
 msgstr "Integrado: la tarjeta se captura en este sitio. Redirección: se envía al cliente al checkout alojado por Debi. Vacío = usar el valor predeterminado del plugin."
 
 #. translators: %s: the plugin-level default checkout mode.
@@ -832,9 +766,7 @@ msgid "Use default (%s)"
 msgstr "Usar predeterminado (%s)"
 
 #: includes/class-debipro-product-meta.php:202
-msgid ""
-"Fixed: the product price is charged. Customer-defined: the buyer sets the "
-"amount (useful for donations and free-amount subscriptions)."
+msgid "Fixed: the product price is charged. Customer-defined: the buyer sets the amount (useful for donations and free-amount subscriptions)."
 msgstr "Fijo: se cobra el precio del producto. Definido por el cliente: el comprador establece el monto (útil para donaciones y suscripciones de monto libre)."
 
 #: includes/class-debipro-product-meta.php:204
@@ -851,32 +783,130 @@ msgid "Empty = use the plugin's default value."
 msgstr "Vacío = usar el valor predeterminado del plugin."
 
 #: includes/class-debipro-product-meta.php:249
-msgid ""
-"The customer freely chooses between 1 and this value. Mutually exclusive "
-"with \"Fixed installments\"."
+msgid "The customer freely chooses between 1 and this value. Mutually exclusive with \"Fixed installments\"."
 msgstr "El cliente elige libremente entre 1 y este valor. Excluyente con «Cuotas fijas»."
 
-#~ msgid "Enable Custom Payment"
-#~ msgstr "Activar método de pago personalizado"
+#: includes/Admin/PaymentsListTable.php:50
+msgid "Order"
+msgstr "Pedido"
 
-#~ msgid ""
-#~ "Uses your secret key to create the endpoint at Debi "
-#~ "(subscription.cancelled, subscription.finished) if it does not exist yet, "
-#~ "and fills in the signing secret below. Save changes to persist it."
-#~ msgstr ""
-#~ "Usa su clave secreta para crear el endpoint en Debi "
-#~ "(subscription.cancelled, subscription.finished) si no existe aún, y "
-#~ "completa el secreto de firma abajo. Guarde los cambios para persistirlo."
+#: includes/Admin/PaymentsListTable.php:54
+msgid "Due"
+msgstr "Vencimiento"
 
+#: includes/Admin/PaymentsListTable.php:55
+msgid "Charged"
+msgstr "Cobrado"
+
+#: includes/Admin/PaymentsListTable.php:56
+msgid "Accreditation"
+msgstr "Acreditación"
+
+#: includes/Admin/PaymentsListTable.php:58
+msgid "Description"
+msgstr "Descripción"
+
+#: includes/Admin/PaymentsListTable.php:139
+msgid "No Debi payments on this store yet."
+msgstr "Todavía no hay pagos de Debi en esta tienda."
+
+#. translators: %d: order id.
+#: includes/Admin/PaymentsListTable.php:200
 #, php-format
-#~ msgid ""
-#~ "This site is not publicly reachable, so automatic setup is disabled. Add "
-#~ "this URL as a webhook endpoint (events: subscription.cancelled, "
-#~ "subscription.finished) in your Debi dashboard — Production: %1$s · "
-#~ "Testing: %2$s — then paste its signing secret below."
-#~ msgstr ""
-#~ "Este sitio no es accesible públicamente, por lo que la configuración "
-#~ "automática está deshabilitada. Agregue esta URL como endpoint de webhook "
-#~ "(eventos: subscription.cancelled, subscription.finished) en su panel de "
-#~ "Debi — Producción: %1$s · Pruebas: %2$s — luego pegue el secreto de firma "
-#~ "abajo."
+msgid "#%d (deleted)"
+msgstr "#%d (eliminado)"
+
+#. translators: %s: refunded amount.
+#: includes/Admin/PaymentsListTable.php:237
+#, php-format
+msgid "%s refunded"
+msgstr "%s reembolsado"
+
+#: includes/Admin/PaymentsPage.php:36
+#: includes/Admin/PaymentsPage.php:37
+#: includes/Admin/PaymentsPage.php:91
+msgid "Debi Payments"
+msgstr "Pagos de Debi"
+
+#: includes/Admin/PaymentsPage.php:93
+msgid "Debi charges behind this store's orders, one row per payment. Read-only; kept current by webhooks, the daily reconcile and \"wp debipro sync-payments\"."
+msgstr "Cobros de Debi asociados a los pedidos de esta tienda, una fila por pago. Solo lectura; se mantiene actualizado con los webhooks, la reconciliación diaria y \"wp debipro sync-payments\"."
+
+#: includes/Admin/PaymentsPage.php:98
+msgid "Search payments"
+msgstr "Buscar pagos"
+
+#: includes/Admin/SubscriptionsListTable.php:52
+msgid "Link"
+msgstr "Link de pago"
+
+#: includes/Admin/SubscriptionsListTable.php:397
+#: includes/Admin/SubscriptionsListTable.php:399
+msgid "CBU"
+msgstr "CBU"
+
+#: includes/Admin/SubscriptionsListTable.php:404
+#: includes/Admin/SubscriptionsListTable.php:405
+msgid "CVU"
+msgstr "CVU"
+
+#: includes/Admin/PaymentsListTable.php:51
+msgctxt "payment column"
+msgid "Installment"
+msgstr "Cuota"
+
+#: includes/Admin/PaymentsListTable.php:118
+msgctxt "payments filter"
+msgid "All"
+msgstr "Todos"
+
+#: includes/Admin/PaymentsListTable.php:295
+#: includes/Admin/SubscriptionsListTable.php:479
+msgctxt "payment mode"
+msgid "Test"
+msgstr "Prueba"
+
+#: includes/Admin/PaymentsListTable.php:352
+msgctxt "payment status"
+msgid "Pending"
+msgstr "Pendiente"
+
+#: includes/Admin/PaymentsListTable.php:353
+msgctxt "payment status"
+msgid "Submitted"
+msgstr "Enviado"
+
+#: includes/Admin/PaymentsListTable.php:354
+msgctxt "payment status"
+msgid "Approved"
+msgstr "Aprobado"
+
+#: includes/Admin/PaymentsListTable.php:355
+msgctxt "payment status"
+msgid "Rejected"
+msgstr "Rechazado"
+
+#: includes/Admin/PaymentsListTable.php:356
+msgctxt "payment status"
+msgid "Will retry"
+msgstr "Se reintentará"
+
+#: includes/Admin/PaymentsListTable.php:357
+msgctxt "payment status"
+msgid "Failed"
+msgstr "Fallido"
+
+#: includes/Admin/PaymentsListTable.php:358
+msgctxt "payment status"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#: includes/Admin/PaymentsListTable.php:359
+msgctxt "payment status"
+msgid "Refunded"
+msgstr "Reembolsado"
+
+#: includes/Admin/PaymentsListTable.php:360
+msgctxt "payment status"
+msgid "Partially refunded"
+msgstr "Reembolsado parcialmente"

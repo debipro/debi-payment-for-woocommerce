@@ -476,7 +476,7 @@ final class SubscriptionsListTable extends \WP_List_Table {
 	public function column_livemode( array $item ): string {
 		return ! empty( $item['livemode'] )
 			? esc_html__( 'Live', 'debi-payment-for-woocommerce' )
-			: '<span class="description">' . esc_html__( 'Test', 'debi-payment-for-woocommerce' ) . '</span>';
+			: '<span class="description">' . esc_html_x( 'Test', 'payment mode', 'debi-payment-for-woocommerce' ) . '</span>';
 	}
 
 	/**
