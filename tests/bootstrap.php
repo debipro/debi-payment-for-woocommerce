@@ -44,3 +44,4 @@ require_once __DIR__ . '/stubs/wp-meta-functions.php';
 require_once __DIR__ . '/stubs/wc-functions.php';
 require_once __DIR__ . '/stubs/class-wc-order.php';
 require_once __DIR__ . '/stubs/class-wc-cart.php';
+require_once __DIR__ . '/stubs/class-wp-site.php';

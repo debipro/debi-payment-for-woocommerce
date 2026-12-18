@@ -103,6 +103,22 @@ final class WebhookInstaller {
 	}
 
 	/**
+	 * Delete the endpoint for $url in the account behind $secret_key, if there is one.
+	 *
+	 * @return bool Whether an endpoint was deleted.
+	 * @throws \Debi\Exception\ExceptionInterface On an API/transport failure.
+	 */
+	public static function delete_by_url( string $secret_key, string $url ): bool {
+		$client   = DebiClientFactory::create( $secret_key );
+		$existing = self::find_by_url( $client, $url );
+		if ( null === $existing || ! isset( $existing->id ) || '' === (string) $existing->id ) {
+			return false;
+		}
+		$client->webhookEndpoints->delete( (string) $existing->id );
+		return true;
+	}
+
+	/**
 	 * @return WebhookEndpoint|null
 	 */
 	private static function find_by_url( DebiClient $client, string $url ) {
